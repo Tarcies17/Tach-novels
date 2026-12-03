@@ -1,0 +1,68 @@
+name: Build & Publish Tachimanga Novel Repo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode or generate signing keystore
+        run: |
+          mkdir -p keystore
+          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > keystore/release.jks
+          else
+            keytool -genkeypair -v -keystore keystore/release.jks \
+              -alias "${KEY_ALIAS:-tachimanga-novel}" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "${KEYSTORE_PASSWORD:-tachimanga-novel}" \
+              -keypass "${KEY_PASSWORD:-tachimanga-novel}" \
+              -dname "CN=Tachimanga Novel Extensions, OU=Extensions, O=Community, L=Tokyo, S=Tokyo, C=JP"
+          fi
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Run renderer unit tests
+        run: ./gradlew :lib:novel-renderer:test --no-daemon
+
+      - name: Assemble all release APKs
+        run: |
+          ./gradlew \
+            :ext-bilinovel:assembleRelease \
+            :ext-wenku8:assembleRelease \
+            :ext-esjzone:assembleRelease \
+            :ext-hikarinagi:assembleRelease \
+            :ext-syosetu:assembleRelease \
+            --no-daemon
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Generate repository index
+        run: python3 scripts/generate_repo.py
+
+      - name: Deploy repo branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: repo
+          publish_dir: ./repo
+          force_orphan: true

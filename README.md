@@ -1,0 +1,68 @@
+# Tachimanga 轻小说源扩展仓库 (Light Novel Extensions)
+
+专为苹果 **Tachimanga（iOS / iPadOS）** 以及 **Mihon / Tachiyomi / Suwayomi** 开发的纯客户端轻小说扩展源集合。
+
+> **核心原理**：Tachimanga 原生仅支持图片阅读。本插件内置 100% 纯 Kotlin 编写的 **TrueType 字体光栅化与中文排版渲染引擎**（零 `android.graphics` / `java.awt` 依赖，彻底避免 Tachimanga / Suwayomi 的 `Stub!` 崩溃报错），在本地将小说章节动态排版为高清抗锯齿 PNG 页面，并原样保留原版高清插图与阅读顺序，支持离线缓存下载。
+
+---
+
+## 包含的 5 个轻小说源
+
+| 图标 | 插件名 | 语言 | 站点 / 特性 |
+| :---: | :--- | :---: | :--- |
+| <img src="src/zh/bilinovel/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **哔哩轻小说** | `zh` | 默认 `tw.linovelib.com`（正文完整无截断），支持切换 `bilinovel.com` / `linovelib.com`、多页章节自动拼接、隐藏章节跳转与全套文库筛选 |
+| <img src="src/zh/wenku8/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **轻小说文库** | `zh` | 支持 `wenku8.net` / `wenku8.cc` / `wenku8.com`、简繁切换（GBK/Big5）、`pic.777743.xyz` 插图加速、下架书 App API 回退 |
+| <img src="src/zh/esjzone/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **ESJ Zone** | `zh` | 支持 `esjzone.cc` / `esjzone.one` / `esjzone.me`、自动识别正序/倒序章节、`<details>` 分卷解析、分类与标签搜索 |
+| <img src="src/zh/hikarinagi/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **Hikarinagi 光凪轻小说** | `zh` | 对接 `hikarinagi.org` v3 接口浏览/排行/搜索，支持通过 Tachimanga WebView 登录个人账号读取完整 EPUB 分卷并本地持久化缓存（不重复消耗额度） |
+| <img src="src/ja/syosetu/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **小説家になろう** | `ja` | 对接官方 Narou API（排行/最新/N 码直达/全题材筛选）、长篇多页目录翻页、短篇支持、振假名显示开关、以及为无封面日轻**自动生成精美封面** |
+
+---
+
+## Tachimanga 安装方法
+
+1. 打开 iPhone / iPad 上的 **Tachimanga**；
+2. 进入 **浏览 (Browse) → 插件 (Extensions) → 插件仓库 (Extension Repositories)**；
+3. 点击右上角 **`+`**，粘贴下方仓库索引链接并确认：
+
+   **GitHub 官方源地址：**
+   ```text
+   https://raw.githubusercontent.com/Tarcies17/Tach-novels/repo/index.min.json
+   ```
+
+   **国内加速镜像（如 iOS 直连 GitHub 较慢可使用此地址）：**
+   ```text
+   https://cdn.jsdelivr.net/gh/Tarcies17/Tach-novels@repo/index.min.json
+   ```
+4. 回到 **插件** 列表下拉刷新，找到所需轻小说源点击 **安装** 即可！
+
+---
+
+## 阅读排版设置（全部支持实时生效）
+
+在 Tachimanga 中点击对应插件的 **设置（齿轮图标）**，可自由定制：
+
+- **阅读背景主题**：米白纸张（护眼默认）、纯白日间、豆沙护眼绿、深灰夜间、纯黑 OLED
+- **正文字号大小**：36px / 44px（推荐） / 52px / 60px / 68px
+- **行间距**：紧凑 1.42x / 舒适 1.62x / 宽松 1.85x
+- **页面比例**：手机竖屏 (1080×1920) / 手机长页 (1080×2340) / iPad 宽屏 (1440×1920)
+- **渲染字体**：默认首次阅读自动下载并缓存开源 **霞鹜文楷轻便版 (LXGW WenKai Lite)**（覆盖简繁中文与日文假名汉字），也支持切换中黑或填写自定义 `.ttf` 字体直链
+- **排版细节**：段首自动缩进两格、中文标点避头尾禁则（Kinsoku）、页眉章节名与底部进度条开关
+
+> **提示**：
+> - **轻小说文库 / Hikarinagi / 部分 ESJ 章节** 需要账号登录或通过 Cloudflare 验证时，只需在 Tachimanga 中点击右上角 **WebView（浏览器图标）** 登录一次，Cookie 会自动同步生效。
+> - 修改主题或字号后，如果当前已缓存页面未立刻变化，向下轻拉刷新章节页面即可按新样式重新排版。
+
+---
+
+## 本地构建
+
+```bash
+# 运行纯 Kotlin 渲染器单元测试（生成示例 PNG 至 lib/novel-renderer/build/test-pngs/）
+./gradlew :lib:novel-renderer:test
+
+# 编译全部 5 个签名正式版 APK
+./gradlew assembleRelease
+
+# 生成 repo/ 目录（apk/, icon/, index.min.json, index.json, index.html）
+python scripts/generate_repo.py
+```

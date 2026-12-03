@@ -1,0 +1,86 @@
+def libVersion = "1.4"
+def fullPkg = "eu.kanade.tachiyomi.extension.${extLang}.${extPkgSuffix}"
+def nsfwFlag = (project.hasProperty("isNsfw") && isNsfw) ? "1" : "0"
+
+android {
+    namespace = fullPkg
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = fullPkg
+        minSdk = 21
+        targetSdk = 34
+        versionCode = extVersionCode
+        versionName = "${libVersion}.${extVersionCode}"
+        setProperty("archivesBaseName", "tachiyomi-${extLang}.${extPkgSuffix}-v${libVersion}.${extVersionCode}")
+
+        manifestPlaceholders = [
+            extName : extName,
+            extClass: extClass,
+            nsfw    : nsfwFlag,
+        ]
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile rootProject.file("core-manifest/AndroidManifest.xml")
+            java.srcDirs = ["src"]
+            res.srcDirs = ["res"]
+        }
+    }
+
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("KEYSTORE_PATH") ?: rootProject.file("keystore/release.jks").absolutePath
+            def ksFile = file(ksPath)
+            if (ksFile.exists()) {
+                storeFile = ksFile
+                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "tachimanga-novel"
+                keyAlias = System.getenv("KEY_ALIAS") ?: "tachimanga-novel"
+                keyPassword = System.getenv("KEY_PASSWORD") ?: "tachimanga-novel"
+            }
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+            def ksPath = System.getenv("KEYSTORE_PATH") ?: rootProject.file("keystore/release.jks").absolutePath
+            if (file(ksPath).exists()) {
+                signingConfig = signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
+}
+
+dependencies {
+    implementation project(":lib:novel-source")
+
+    compileOnly "com.github.tachiyomiorg:extensions-lib:1.4.4"
+    compileOnly "com.github.null2264.injekt:injekt-core:4135455a2a"
+    compileOnly "com.squareup.okhttp3:okhttp:4.12.0"
+    compileOnly "org.jsoup:jsoup:1.17.2"
+    compileOnly "io.reactivex:rxjava:1.3.8"
+    compileOnly "org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3"
+}
