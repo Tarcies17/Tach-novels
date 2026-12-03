@@ -15,6 +15,10 @@ ICONS = [
     ("src/zh/wenku8/res/mipmap-xxxhdpi/ic_launcher.png",    (0x3B, 0x82, 0xF6), (0x1D, 0x4E, 0xD8), "文库", "WENKU8"),
     ("src/zh/esjzone/res/mipmap-xxxhdpi/ic_launcher.png",   (0x10, 0xB9, 0x81), (0x04, 0x78, 0x57), "ESJ", "ZONE"),
     ("src/zh/hikarinagi/res/mipmap-xxxhdpi/ic_launcher.png",(0x8B, 0x5C, 0xF6), (0x5B, 0x21, 0xB6), "光凪", "HIKARI"),
+    ("src/zh/sfacg/res/mipmap-xxxhdpi/ic_launcher.png",     (0xF9, 0x73, 0x16), (0xC2, 0x41, 0x0C), "菠萝包", "SFACG"),
+    ("src/zh/piaotia/res/mipmap-xxxhdpi/ic_launcher.png",   (0x06, 0xB6, 0xD4), (0x0E, 0x74, 0x90), "飘天", "PIAOTIA"),
+    ("src/zh/quanben/res/mipmap-xxxhdpi/ic_launcher.png",   (0x14, 0xB8, 0xA6), (0x0F, 0x76, 0x6E), "全本", "QUANBEN"),
+    ("src/zh/faloo/res/mipmap-xxxhdpi/ic_launcher.png",     (0xEF, 0x44, 0x44), (0xB9, 0x1C, 0x1C), "飞卢", "FALOO"),
     ("src/ja/syosetu/res/mipmap-xxxhdpi/ic_launcher.png",   (0xF5, 0x9E, 0x0B), (0xB4, 0x53, 0x09), "なろう", "SYOSETU"),
 ]
 

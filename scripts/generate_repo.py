@@ -62,6 +62,46 @@ EXTENSIONS = [
         "nsfw": 0,
     },
     {
+        "module_dir": "src/zh/sfacg",
+        "pkg_suffix": "sfacg",
+        "lang": "zh",
+        "ext_name": "SF轻小说 · 菠萝包 (轻小说)",
+        "source_name": "SF轻小说",
+        "base_url": "https://book.sfacg.com",
+        "version_code": 1,
+        "nsfw": 0,
+    },
+    {
+        "module_dir": "src/zh/piaotia",
+        "pkg_suffix": "piaotia",
+        "lang": "zh",
+        "ext_name": "飘天文学 (简体小说)",
+        "source_name": "飘天文学",
+        "base_url": "https://www.piaotia.com",
+        "version_code": 1,
+        "nsfw": 0,
+    },
+    {
+        "module_dir": "src/zh/quanben",
+        "pkg_suffix": "quanben",
+        "lang": "zh",
+        "ext_name": "全本小说网 (简体小说)",
+        "source_name": "全本小说网",
+        "base_url": "https://www.quanben.io",
+        "version_code": 1,
+        "nsfw": 0,
+    },
+    {
+        "module_dir": "src/zh/faloo",
+        "pkg_suffix": "faloo",
+        "lang": "zh",
+        "ext_name": "飞卢小说网 (同人轻小说)",
+        "source_name": "飞卢小说网",
+        "base_url": "https://b.faloo.com",
+        "version_code": 1,
+        "nsfw": 0,
+    },
+    {
         "module_dir": "src/ja/syosetu",
         "pkg_suffix": "syosetu",
         "lang": "ja",
@@ -91,9 +131,7 @@ def find_built_apk(module_dir: str) -> str:
         raise FileNotFoundError(f"Release APK directory missing: {release_dir}")
     apks = [f for f in os.listdir(release_dir) if f.endswith(".apk") and "unsigned" not in f]
     if not apks:
-        apks = [f for f in os.listdir(release_dir) if f.endswith(".apk")]
-    if not apks:
-        raise FileNotFoundError(f"No APK found in {release_dir}")
+        raise FileNotFoundError(f"No signed release APK found in {release_dir} (check keystore/release.jks)")
     apks.sort()
     return os.path.join(release_dir, apks[0])
 
@@ -168,7 +206,7 @@ def main():
             "name": "Tachimanga Light Novel Extensions",
             "shortName": "TachNovels",
             "website": "https://github.com/Tarcies17/Tach-novels",
-            "signingKeyFingerprint": "b5c97fbf33b25915b48e35af7b59e6194833a39e2f26a630843cb1db88bcefb1",
+            "signingKeyFingerprint": "1346f7f7abd54810ed780eff7a5d07e2fe279c5b8ed7335bdaedc89c47519f3f",
         }
     }
     with open(os.path.join(REPO_DIR, "repo.json"), "w", encoding="utf-8") as f:

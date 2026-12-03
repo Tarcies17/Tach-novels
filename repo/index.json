@@ -68,6 +68,74 @@
     ]
   },
   {
+    "name": "Tachiyomi: SF轻小说 · 菠萝包 (轻小说)",
+    "pkg": "eu.kanade.tachiyomi.extension.zh.sfacg",
+    "apk": "tachiyomi-zh.sfacg-v1.4.1.apk",
+    "lang": "zh",
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "SF轻小说",
+        "lang": "zh",
+        "id": "6693201647769049389",
+        "baseUrl": "https://book.sfacg.com"
+      }
+    ]
+  },
+  {
+    "name": "Tachiyomi: 飘天文学 (简体小说)",
+    "pkg": "eu.kanade.tachiyomi.extension.zh.piaotia",
+    "apk": "tachiyomi-zh.piaotia-v1.4.1.apk",
+    "lang": "zh",
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "飘天文学",
+        "lang": "zh",
+        "id": "4772504738952643976",
+        "baseUrl": "https://www.piaotia.com"
+      }
+    ]
+  },
+  {
+    "name": "Tachiyomi: 全本小说网 (简体小说)",
+    "pkg": "eu.kanade.tachiyomi.extension.zh.quanben",
+    "apk": "tachiyomi-zh.quanben-v1.4.1.apk",
+    "lang": "zh",
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "全本小说网",
+        "lang": "zh",
+        "id": "2582455264822991552",
+        "baseUrl": "https://www.quanben.io"
+      }
+    ]
+  },
+  {
+    "name": "Tachiyomi: 飞卢小说网 (同人轻小说)",
+    "pkg": "eu.kanade.tachiyomi.extension.zh.faloo",
+    "apk": "tachiyomi-zh.faloo-v1.4.1.apk",
+    "lang": "zh",
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "飞卢小说网",
+        "lang": "zh",
+        "id": "3092129661096851007",
+        "baseUrl": "https://b.faloo.com"
+      }
+    ]
+  },
+  {
     "name": "Tachiyomi: 小説家になろう (轻小说)",
     "pkg": "eu.kanade.tachiyomi.extension.ja.syosetu",
     "apk": "tachiyomi-ja.syosetu-v1.4.1.apk",

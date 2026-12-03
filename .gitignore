@@ -7,3 +7,4 @@ local.properties
 keystore/
 test-output/
 *.png.tmp
+push-to-github.ps1

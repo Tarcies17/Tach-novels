@@ -6,7 +6,7 @@
 
 ---
 
-## 包含的 5 个轻小说源
+## 包含的 9 个轻小说与网文源
 
 | 图标 | 插件名 | 语言 | 站点 / 特性 |
 | :---: | :--- | :---: | :--- |
@@ -14,6 +14,10 @@
 | <img src="src/zh/wenku8/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **轻小说文库** | `zh` | 支持 `wenku8.net` / `wenku8.cc` / `wenku8.com`、简繁切换（GBK/Big5）、`pic.777743.xyz` 插图加速、下架书 App API 回退 |
 | <img src="src/zh/esjzone/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **ESJ Zone** | `zh` | 支持 `esjzone.cc` / `esjzone.one` / `esjzone.me`、自动识别正序/倒序章节、`<details>` 分卷解析、分类与标签搜索 |
 | <img src="src/zh/hikarinagi/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **Hikarinagi 光凪轻小说** | `zh` | 对接 `hikarinagi.org` v3 接口浏览/排行/搜索，支持通过 Tachimanga WebView 登录个人账号读取完整 EPUB 分卷并本地持久化缓存（不重复消耗额度） |
+| <img src="src/zh/sfacg/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **SF轻小说 · 菠萝包** | `zh` | 简体原创轻小说大站（`book.sfacg.com`），支持按题材/人气/最新/完结筛选、关键词搜索、分卷目录与免费章节正文排版，VIP 章节支持 WebView 登录后阅读 |
+| <img src="src/zh/piaotia/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **飘天文学** | `zh` | 老牌简体网文全站（`piaotia.com`），涵盖玄幻/武侠/都市/历史/科幻/同人等全部分类与点击/推荐榜、GBK 完整解码、无 Cloudflare 极速直连 |
+| <img src="src/zh/quanben/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **全本小说网** | `zh` | 简体完本小说库（`quanben.io`），支持 18 大分类、关键词全文检索、自动展开完整长篇目录，正文干净无广告 |
+| <img src="src/zh/faloo/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **飞卢小说网** | `zh` | 同人/二次元轻小说与脑洞爽文站（`b.faloo.com`），支持按题材分类、最新更新、关键词搜索与免费章节完整排版 |
 | <img src="src/ja/syosetu/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **小説家になろう** | `ja` | 对接官方 Narou API（排行/最新/N 码直达/全题材筛选）、长篇多页目录翻页、短篇支持、振假名显示开关、以及为无封面日轻**自动生成精美封面** |
 
 ---
@@ -60,8 +64,8 @@
 # 运行纯 Kotlin 渲染器单元测试（生成示例 PNG 至 lib/novel-renderer/build/test-pngs/）
 ./gradlew :lib:novel-renderer:test
 
-# 编译全部 5 个签名正式版 APK
-./gradlew assembleRelease
+# 编译全部 9 个签名正式版 APK
+./gradlew :ext-bilinovel:assembleRelease :ext-wenku8:assembleRelease :ext-esjzone:assembleRelease :ext-hikarinagi:assembleRelease :ext-sfacg:assembleRelease :ext-piaotia:assembleRelease :ext-quanben:assembleRelease :ext-faloo:assembleRelease :ext-syosetu:assembleRelease
 
 # 生成 repo/ 目录（apk/, icon/, index.min.json, index.json, index.html）
 python scripts/generate_repo.py

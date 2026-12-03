@@ -49,6 +49,10 @@ jobs:
             :ext-wenku8:assembleRelease \
             :ext-esjzone:assembleRelease \
             :ext-hikarinagi:assembleRelease \
+            :ext-sfacg:assembleRelease \
+            :ext-piaotia:assembleRelease \
+            :ext-quanben:assembleRelease \
+            :ext-faloo:assembleRelease \
             :ext-syosetu:assembleRelease \
             --no-daemon
         env:
