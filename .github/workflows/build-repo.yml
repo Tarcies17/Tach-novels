@@ -49,6 +49,8 @@ jobs:
             :ext-wenku8:assembleRelease \
             :ext-esjzone:assembleRelease \
             :ext-hikarinagi:assembleRelease \
+            :ext-biliwenku:assembleRelease \
+            :ext-wowenku:assembleRelease \
             :ext-sfacg:assembleRelease \
             :ext-piaotia:assembleRelease \
             :ext-quanben:assembleRelease \

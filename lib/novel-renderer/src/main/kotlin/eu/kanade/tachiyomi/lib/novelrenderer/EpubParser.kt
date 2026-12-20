@@ -160,12 +160,12 @@ object EpubParser {
         } else {
             "$baseDir/$relative"
         }
-        val parts = ArrayDeque<String>()
+        val parts = ArrayList<String>()
         for (seg in combined.replace('\\', '/').split('/')) {
             when (seg) {
                 "", "." -> Unit
-                ".." -> if (parts.isNotEmpty()) parts.removeLast()
-                else -> parts.addLast(seg)
+                ".." -> if (parts.isNotEmpty()) parts.removeAt(parts.lastIndex)
+                else -> parts.add(seg)
             }
         }
         return parts.joinToString("/")

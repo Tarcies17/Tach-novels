@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.extension.zh.hikarinagi
 
-import android.util.Base64
 import androidx.preference.PreferenceScreen
 import androidx.preference.SwitchPreferenceCompat
 import eu.kanade.tachiyomi.lib.novelrenderer.EpubParser
@@ -53,7 +52,7 @@ class Hikarinagi : BaseNovelHttpSource() {
     override val supportsLatest = true
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val secureRandom = SecureRandom()
+    private val secureRandom by lazy { SecureRandom() }
 
     private val epubCacheDir: File by lazy {
         val dir = File(fontCacheDir.parentFile ?: fontCacheDir, "hikarinagi_epub_cache")
@@ -437,18 +436,26 @@ class Hikarinagi : BaseNovelHttpSource() {
 
         return if (isZipEntries) {
             val baos = ByteArrayOutputStream(256 * 1024)
-            ZipOutputStream(baos).use { zos ->
+            val zos = ZipOutputStream(baos)
+            var ok = true
+            try {
                 for (entryEl in entries) {
                     val entry = entryEl.jsonObject
                     val path = entry.str("path")
                     if (path.isBlank()) continue
-                    val data = fetchManifestEntry(taskId, fileIdx, entry) ?: return null
+                    val data = fetchManifestEntry(taskId, fileIdx, entry)
+                    if (data == null) {
+                        ok = false
+                        break
+                    }
                     zos.putNextEntry(ZipEntry(path))
                     zos.write(data)
                     zos.closeEntry()
                 }
+            } finally {
+                runCatching { zos.close() }
             }
-            baos.toByteArray()
+            if (ok) baos.toByteArray() else null
         } else {
             val baos = ByteArrayOutputStream(256 * 1024)
             for (entryEl in entries) {
@@ -470,7 +477,7 @@ class Hikarinagi : BaseNovelHttpSource() {
 
         // Matches apps/consumer/web/app/utils/media/file-crypto.ts
         val rawKey = ByteArray(64).also { secureRandom.nextBytes(it) }
-        val encodedKey = Base64.encodeToString(rawKey, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
+        val encodedKey = encodeBase64UrlNoPad(rawKey)
         val reqBody = """{"p":"$encodedKey"}""".toRequestBody("application/json; charset=utf-8".toMediaType())
 
         val req = Request.Builder()
@@ -484,16 +491,17 @@ class Hikarinagi : BaseNovelHttpSource() {
             )
             .build()
 
-        val encrypted = try {
-            rawClient.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return null
-                resp.body?.bytes() ?: return null
+        val encrypted: ByteArray? = try {
+            val resp = rawClient.newCall(req).execute()
+            try {
+                if (resp.isSuccessful) resp.body?.bytes() else null
+            } finally {
+                resp.close()
             }
         } catch (_: Throwable) {
-            return null
+            null
         }
-
-        if (encrypted.size < 28) return null
+        if (encrypted == null || encrypted.size < 28) return null
         return try {
             val aesKeyBytes = ByteArray(32) { i ->
                 (rawKey[i].toInt() xor rawKey[i + 32].toInt()).toByte()
@@ -522,8 +530,11 @@ class Hikarinagi : BaseNovelHttpSource() {
                         .build()
                 )
                 .build()
-            rawClient.newCall(req).execute().use { resp ->
+            val resp = rawClient.newCall(req).execute()
+            try {
                 resp.code to resp.body?.string().orEmpty()
+            } finally {
+                resp.close()
             }
         } catch (_: Throwable) {
             null
@@ -582,7 +593,7 @@ class Hikarinagi : BaseNovelHttpSource() {
         NovelChapter(title, lines.map { NovelBlock.Paragraph(it, indent = false) })
 
     private val onlyReadableDefault: Boolean
-        get() = preferences.getBoolean(PREF_ONLY_READABLE, true)
+        get() = runCatching { preferences.getBoolean(PREF_ONLY_READABLE, true) }.getOrDefault(true)
 
     override fun getFilterList(): FilterList = FilterList(
         Filter.Header("关键词留空时下方筛选生效"),
@@ -625,11 +636,28 @@ class Hikarinagi : BaseNovelHttpSource() {
         }.let(screen::addPreference)
     }
 
+    private fun encodeBase64UrlNoPad(data: ByteArray): String {
+        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+        val sb = StringBuilder((data.size * 4 + 2) / 3)
+        var i = 0
+        while (i < data.size) {
+            val b0 = data[i].toInt() and 0xFF
+            val hasB1 = i + 1 < data.size
+            val hasB2 = i + 2 < data.size
+            val b1 = if (hasB1) data[i + 1].toInt() and 0xFF else 0
+            val b2 = if (hasB2) data[i + 2].toInt() and 0xFF else 0
+            sb.append(alphabet[(b0 ushr 2) and 0x3F])
+            sb.append(alphabet[((b0 shl 4) or (b1 ushr 4)) and 0x3F])
+            if (hasB1) sb.append(alphabet[((b1 shl 2) or (b2 ushr 6)) and 0x3F])
+            if (hasB2) sb.append(alphabet[b2 and 0x3F])
+            i += 3
+        }
+        return sb.toString()
+    }
+
     companion object {
         private const val IMAGE_CDN = "https://imagesp.yurari.moe"
         private const val PREF_ONLY_READABLE = "hikarinagi_only_readable"
-        private const val DESKTOP_UA =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
         private val VOLUME_ID_REGEX = Regex("""/light-novel-volumes/(\d+)""")
     }

@@ -32,6 +32,12 @@ project(":ext-esjzone").projectDir = file("src/zh/esjzone")
 include(":ext-hikarinagi")
 project(":ext-hikarinagi").projectDir = file("src/zh/hikarinagi")
 
+include(":ext-biliwenku")
+project(":ext-biliwenku").projectDir = file("src/zh/biliwenku")
+
+include(":ext-wowenku")
+project(":ext-wowenku").projectDir = file("src/zh/wowenku")
+
 include(":ext-sfacg")
 project(":ext-sfacg").projectDir = file("src/zh/sfacg")
 

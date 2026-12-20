@@ -6,11 +6,13 @@
 
 ---
 
-## 包含的 12 个轻小说与网文源
+## 包含的 14 个轻小说与网文源
 
 | 图标 | 插件名 | 语言 | 站点 / 特性 |
 | :---: | :--- | :---: | :--- |
 | <img src="src/zh/bilinovel/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **哔哩轻小说** | `zh` | 默认 `tw.linovelib.com`（无 CF 盾、正文完整），支持多页章节自动拼接、隐藏章节跳转与全套文库筛选 |
+| <img src="src/zh/biliwenku/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **哔哩轻小说文库** | `zh` | 纯简体中文日本轻小说文库（`biliwenku.com`），收录电击/富士见/角川/MFJ/小学馆等 14 大文库与原版插图，免登录、无 CF 挑战、支持全文搜索与全本完结榜 |
+| <img src="src/zh/wowenku/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **神凑轻小说文库** | `zh` | 纯简体中文老牌日轻文库（`wowenku.com`），278 页经典与热门日轻书库，带 `pic.777743.xyz` 原版插图、分卷目录、新番/完结/多维度榜单 |
 | <img src="src/zh/wenku8/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **轻小说文库** | `zh` | 支持 `wenku8.net`、简繁切换（GBK/Big5）、`pic.777743.xyz` 插图加速；已同步 WebView UA 修复 CF 验证循环（注：部分网络 IP 可能被 CF 403 直接封禁） |
 | <img src="src/zh/esjzone/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **ESJ Zone** | `zh` | 支持 `esjzone.cc` / `esjzone.one`（已移除失效的 `esjzone.me`）、自动识别正序/倒序章节、`<details>` 分卷解析、分类与标签搜索 |
 | <img src="src/zh/hikarinagi/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **Hikarinagi 光凪轻小说** | `zh` | 对接 `hikarinagi.org` v3 接口浏览/排行/搜索，支持通过 Tachimanga WebView 登录个人账号读取完整 EPUB 分卷并本地持久化缓存（不重复消耗额度） |
@@ -67,8 +69,8 @@
 # 运行纯 Kotlin 渲染器单元测试（生成示例 PNG 至 lib/novel-renderer/build/test-pngs/）
 ./gradlew :lib:novel-renderer:test
 
-# 编译全部 12 个签名正式版 APK
-./gradlew :ext-bilinovel:assembleRelease :ext-wenku8:assembleRelease :ext-esjzone:assembleRelease :ext-hikarinagi:assembleRelease :ext-sfacg:assembleRelease :ext-piaotia:assembleRelease :ext-quanben:assembleRelease :ext-faloo:assembleRelease :ext-syosetu:assembleRelease :ext-kakuyomu:assembleRelease :ext-alphapolis:assembleRelease :ext-noveldays:assembleRelease
+# 编译全部 14 个签名正式版 APK
+./gradlew :ext-bilinovel:assembleRelease :ext-biliwenku:assembleRelease :ext-wowenku:assembleRelease :ext-wenku8:assembleRelease :ext-esjzone:assembleRelease :ext-hikarinagi:assembleRelease :ext-sfacg:assembleRelease :ext-piaotia:assembleRelease :ext-quanben:assembleRelease :ext-faloo:assembleRelease :ext-syosetu:assembleRelease :ext-kakuyomu:assembleRelease :ext-alphapolis:assembleRelease :ext-noveldays:assembleRelease
 
 # 生成 repo/ 目录（apk/, icon/, index.min.json, index.json, index.html）
 python scripts/generate_repo.py

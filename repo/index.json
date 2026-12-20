@@ -53,10 +53,10 @@
   {
     "name": "Tachiyomi: Hikarinagi 光凪轻小说",
     "pkg": "eu.kanade.tachiyomi.extension.zh.hikarinagi",
-    "apk": "tachiyomi-zh.hikarinagi-v1.4.2.apk",
+    "apk": "tachiyomi-zh.hikarinagi-v1.4.3.apk",
     "lang": "zh",
-    "code": 2,
-    "version": "1.4.2",
+    "code": 3,
+    "version": "1.4.3",
     "nsfw": 0,
     "sources": [
       {
@@ -64,6 +64,40 @@
         "lang": "zh",
         "id": "2137230082469495821",
         "baseUrl": "https://www.hikarinagi.org"
+      }
+    ]
+  },
+  {
+    "name": "Tachiyomi: 哔哩轻小说文库 (简体日轻)",
+    "pkg": "eu.kanade.tachiyomi.extension.zh.biliwenku",
+    "apk": "tachiyomi-zh.biliwenku-v1.4.1.apk",
+    "lang": "zh",
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "哔哩轻小说文库",
+        "lang": "zh",
+        "id": "5328545283122158893",
+        "baseUrl": "https://www.biliwenku.com"
+      }
+    ]
+  },
+  {
+    "name": "Tachiyomi: 神凑轻小说文库 (简体日轻)",
+    "pkg": "eu.kanade.tachiyomi.extension.zh.wowenku",
+    "apk": "tachiyomi-zh.wowenku-v1.4.1.apk",
+    "lang": "zh",
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "神凑轻小说文库",
+        "lang": "zh",
+        "id": "2403593808524429186",
+        "baseUrl": "https://www.wowenku.com"
       }
     ]
   },
