@@ -26,11 +26,10 @@ class Bilinovel : BaseNovelHttpSource() {
     override val baseUrl: String
         get() = preferences.getString(PREF_MIRROR, DEFAULT_MIRROR) ?: DEFAULT_MIRROR
 
-    override fun headersBuilder(): Headers.Builder = Headers.Builder()
-        .add("User-Agent", MOBILE_UA)
-        .add("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-        .add("Accept-Language", "zh-CN,zh;q=0.9,zh-TW;q=0.8")
-        .add("Referer", "$baseUrl/")
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+        .set("Accept-Language", "zh-CN,zh;q=0.9,zh-TW;q=0.8")
+        .set("Referer", "$baseUrl/")
 
     override fun popularMangaRequest(page: Int): Request =
         GET("$baseUrl/top/allvisit/$page.html", headers)
@@ -410,9 +409,9 @@ class Bilinovel : BaseNovelHttpSource() {
             key = PREF_MIRROR
             title = "哔哩轻小说站点镜像"
             entries = arrayOf(
-                "tw.linovelib.com (推荐 · 正文完整无截断)",
-                "www.bilinovel.com (简体移动站)",
-                "www.linovelib.com (简体桌面站)",
+                "tw.linovelib.com (推荐 · 无 CF 盾 · 正文完整)",
+                "www.bilinovel.com (简体移动站 · 部分网络超时)",
+                "www.linovelib.com (简体桌面站 · 含 CF 盾)",
             )
             entryValues = arrayOf(
                 "https://tw.linovelib.com",
@@ -428,8 +427,6 @@ class Bilinovel : BaseNovelHttpSource() {
         private const val PREF_MIRROR = "bilinovel_mirror"
         private const val DEFAULT_MIRROR = "https://tw.linovelib.com"
         private const val MAX_SUBPAGES = 20
-        private const val MOBILE_UA =
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
 
         private val NOVEL_DETAIL_REGEX = Regex("""/novel/(\d+)\.html""")
         private val CHAPTER_URL_REGEX = Regex("""/novel/\d+/\d+(?:_\d+)?\.html""")

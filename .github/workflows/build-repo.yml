@@ -54,6 +54,9 @@ jobs:
             :ext-quanben:assembleRelease \
             :ext-faloo:assembleRelease \
             :ext-syosetu:assembleRelease \
+            :ext-kakuyomu:assembleRelease \
+            :ext-alphapolis:assembleRelease \
+            :ext-noveldays:assembleRelease \
             --no-daemon
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}

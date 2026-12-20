@@ -46,3 +46,12 @@ project(":ext-faloo").projectDir = file("src/zh/faloo")
 
 include(":ext-syosetu")
 project(":ext-syosetu").projectDir = file("src/ja/syosetu")
+
+include(":ext-kakuyomu")
+project(":ext-kakuyomu").projectDir = file("src/ja/kakuyomu")
+
+include(":ext-alphapolis")
+project(":ext-alphapolis").projectDir = file("src/ja/alphapolis")
+
+include(":ext-noveldays")
+project(":ext-noveldays").projectDir = file("src/ja/noveldays")

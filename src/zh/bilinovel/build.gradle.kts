@@ -7,7 +7,7 @@ extra["extName"] = "哔哩轻小说 (轻小说)"
 extra["extClass"] = ".Bilinovel"
 extra["extPkgSuffix"] = "bilinovel"
 extra["extLang"] = "zh"
-extra["extVersionCode"] = 1
+extra["extVersionCode"] = 2
 extra["isNsfw"] = false
 
 apply(from = rootProject.file("common-ext.gradle"))

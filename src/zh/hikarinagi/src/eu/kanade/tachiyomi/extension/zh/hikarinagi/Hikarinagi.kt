@@ -60,12 +60,11 @@ class Hikarinagi : BaseNovelHttpSource() {
         dir.apply { runCatching { mkdirs() } }
     }
 
-    override fun headersBuilder(): Headers.Builder = Headers.Builder()
-        .add("User-Agent", DESKTOP_UA)
-        .add("Accept", "application/json, text/plain, */*")
-        .add("Accept-Language", "zh-CN,zh;q=0.9")
-        .add("Referer", "$baseUrl/light-novels")
-        .add("Origin", baseUrl)
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Accept", "application/json, text/plain, */*")
+        .set("Accept-Language", "zh-CN,zh;q=0.9")
+        .set("Referer", "$baseUrl/light-novels")
+        .set("Origin", baseUrl)
 
     override fun popularMangaRequest(page: Int): Request {
         val readableParam = if (onlyReadableDefault) "&readable=true" else ""

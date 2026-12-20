@@ -32,11 +32,10 @@ class Syosetu : BaseNovelHttpSource() {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    override fun headersBuilder(): Headers.Builder = Headers.Builder()
-        .add("User-Agent", DESKTOP_UA)
-        .add("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7")
-        .add("Accept-Language", "ja,zh-CN;q=0.8,en;q=0.5")
-        .add("Cookie", "over18=yes")
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7")
+        .set("Accept-Language", "ja,zh-CN;q=0.8,en;q=0.5")
+        .set("Cookie", "over18=yes")
 
     override fun popularMangaRequest(page: Int): Request {
         val st = (page - 1) * PAGE_SIZE + 1

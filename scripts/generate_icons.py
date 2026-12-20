@@ -20,6 +20,9 @@ ICONS = [
     ("src/zh/quanben/res/mipmap-xxxhdpi/ic_launcher.png",   (0x14, 0xB8, 0xA6), (0x0F, 0x76, 0x6E), "全本", "QUANBEN"),
     ("src/zh/faloo/res/mipmap-xxxhdpi/ic_launcher.png",     (0xEF, 0x44, 0x44), (0xB9, 0x1C, 0x1C), "飞卢", "FALOO"),
     ("src/ja/syosetu/res/mipmap-xxxhdpi/ic_launcher.png",   (0xF5, 0x9E, 0x0B), (0xB4, 0x53, 0x09), "なろう", "SYOSETU"),
+    ("src/ja/kakuyomu/res/mipmap-xxxhdpi/ic_launcher.png",  (0x0E, 0xA5, 0xE9), (0x03, 0x69, 0xA1), "カクヨム", "KAKUYOMU"),
+    ("src/ja/alphapolis/res/mipmap-xxxhdpi/ic_launcher.png",(0x63, 0x66, 0xF1), (0x43, 0x38, 0xCA), "アルファ", "ALPHA"),
+    ("src/ja/noveldays/res/mipmap-xxxhdpi/ic_launcher.png", (0xEC, 0x48, 0x99), (0xBE, 0x18, 0x5D), "DAYS", "NOVEL"),
 ]
 
 def write_png_rgba(path, w, h, rgba):

@@ -26,11 +26,10 @@ class EsjZone : BaseNovelHttpSource() {
     override val baseUrl: String
         get() = preferences.getString(PREF_MIRROR, DEFAULT_MIRROR) ?: DEFAULT_MIRROR
 
-    override fun headersBuilder(): Headers.Builder = Headers.Builder()
-        .add("User-Agent", DESKTOP_UA)
-        .add("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-        .add("Accept-Language", "zh-TW,zh;q=0.9,zh-CN;q=0.8")
-        .add("Referer", "$baseUrl/")
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+        .set("Accept-Language", "zh-TW,zh;q=0.9,zh-CN;q=0.8")
+        .set("Referer", "$baseUrl/")
 
     override fun popularMangaRequest(page: Int): Request =
         GET("$baseUrl/list-11/$page.html", headers)
@@ -295,8 +294,8 @@ class EsjZone : BaseNovelHttpSource() {
         ListPreference(screen.context).apply {
             key = PREF_MIRROR
             title = "ESJ Zone 域名镜像"
-            entries = arrayOf("www.esjzone.cc (默认)", "www.esjzone.one", "www.esjzone.me")
-            entryValues = arrayOf("https://www.esjzone.cc", "https://www.esjzone.one", "https://www.esjzone.me")
+            entries = arrayOf("www.esjzone.cc (默认)", "www.esjzone.one")
+            entryValues = arrayOf("https://www.esjzone.cc", "https://www.esjzone.one")
             setDefaultValue(DEFAULT_MIRROR)
             summary = "%s"
         }.let(screen::addPreference)
@@ -305,8 +304,6 @@ class EsjZone : BaseNovelHttpSource() {
     companion object {
         private const val PREF_MIRROR = "esjzone_mirror"
         private const val DEFAULT_MIRROR = "https://www.esjzone.cc"
-        private const val DESKTOP_UA =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
         private val FORUM_ID_REGEX = Regex("""/forum/\d+/(\d+)\.html""")
     }

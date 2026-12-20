@@ -2,10 +2,10 @@
   {
     "name": "Tachiyomi: 哔哩轻小说 (轻小说)",
     "pkg": "eu.kanade.tachiyomi.extension.zh.bilinovel",
-    "apk": "tachiyomi-zh.bilinovel-v1.4.1.apk",
+    "apk": "tachiyomi-zh.bilinovel-v1.4.2.apk",
     "lang": "zh",
-    "code": 1,
-    "version": "1.4.1",
+    "code": 2,
+    "version": "1.4.2",
     "nsfw": 0,
     "sources": [
       {
@@ -19,10 +19,10 @@
   {
     "name": "Tachiyomi: 轻小说文库 (轻小说)",
     "pkg": "eu.kanade.tachiyomi.extension.zh.wenku8",
-    "apk": "tachiyomi-zh.wenku8-v1.4.1.apk",
+    "apk": "tachiyomi-zh.wenku8-v1.4.2.apk",
     "lang": "zh",
-    "code": 1,
-    "version": "1.4.1",
+    "code": 2,
+    "version": "1.4.2",
     "nsfw": 0,
     "sources": [
       {
@@ -36,10 +36,10 @@
   {
     "name": "Tachiyomi: ESJ Zone (轻小说)",
     "pkg": "eu.kanade.tachiyomi.extension.zh.esjzone",
-    "apk": "tachiyomi-zh.esjzone-v1.4.1.apk",
+    "apk": "tachiyomi-zh.esjzone-v1.4.2.apk",
     "lang": "zh",
-    "code": 1,
-    "version": "1.4.1",
+    "code": 2,
+    "version": "1.4.2",
     "nsfw": 0,
     "sources": [
       {
@@ -53,10 +53,10 @@
   {
     "name": "Tachiyomi: Hikarinagi 光凪轻小说",
     "pkg": "eu.kanade.tachiyomi.extension.zh.hikarinagi",
-    "apk": "tachiyomi-zh.hikarinagi-v1.4.1.apk",
+    "apk": "tachiyomi-zh.hikarinagi-v1.4.2.apk",
     "lang": "zh",
-    "code": 1,
-    "version": "1.4.1",
+    "code": 2,
+    "version": "1.4.2",
     "nsfw": 0,
     "sources": [
       {
@@ -70,10 +70,10 @@
   {
     "name": "Tachiyomi: SF轻小说 · 菠萝包 (轻小说)",
     "pkg": "eu.kanade.tachiyomi.extension.zh.sfacg",
-    "apk": "tachiyomi-zh.sfacg-v1.4.1.apk",
+    "apk": "tachiyomi-zh.sfacg-v1.4.2.apk",
     "lang": "zh",
-    "code": 1,
-    "version": "1.4.1",
+    "code": 2,
+    "version": "1.4.2",
     "nsfw": 0,
     "sources": [
       {
@@ -87,10 +87,10 @@
   {
     "name": "Tachiyomi: 飘天文学 (简体小说)",
     "pkg": "eu.kanade.tachiyomi.extension.zh.piaotia",
-    "apk": "tachiyomi-zh.piaotia-v1.4.1.apk",
+    "apk": "tachiyomi-zh.piaotia-v1.4.2.apk",
     "lang": "zh",
-    "code": 1,
-    "version": "1.4.1",
+    "code": 2,
+    "version": "1.4.2",
     "nsfw": 0,
     "sources": [
       {
@@ -104,10 +104,10 @@
   {
     "name": "Tachiyomi: 全本小说网 (简体小说)",
     "pkg": "eu.kanade.tachiyomi.extension.zh.quanben",
-    "apk": "tachiyomi-zh.quanben-v1.4.1.apk",
+    "apk": "tachiyomi-zh.quanben-v1.4.2.apk",
     "lang": "zh",
-    "code": 1,
-    "version": "1.4.1",
+    "code": 2,
+    "version": "1.4.2",
     "nsfw": 0,
     "sources": [
       {
@@ -121,10 +121,10 @@
   {
     "name": "Tachiyomi: 飞卢小说网 (同人轻小说)",
     "pkg": "eu.kanade.tachiyomi.extension.zh.faloo",
-    "apk": "tachiyomi-zh.faloo-v1.4.1.apk",
+    "apk": "tachiyomi-zh.faloo-v1.4.2.apk",
     "lang": "zh",
-    "code": 1,
-    "version": "1.4.1",
+    "code": 2,
+    "version": "1.4.2",
     "nsfw": 0,
     "sources": [
       {
@@ -138,10 +138,10 @@
   {
     "name": "Tachiyomi: 小説家になろう (轻小说)",
     "pkg": "eu.kanade.tachiyomi.extension.ja.syosetu",
-    "apk": "tachiyomi-ja.syosetu-v1.4.1.apk",
+    "apk": "tachiyomi-ja.syosetu-v1.4.2.apk",
     "lang": "ja",
-    "code": 1,
-    "version": "1.4.1",
+    "code": 2,
+    "version": "1.4.2",
     "nsfw": 0,
     "sources": [
       {
@@ -149,6 +149,57 @@
         "lang": "ja",
         "id": "8597812627826184387",
         "baseUrl": "https://ncode.syosetu.com"
+      }
+    ]
+  },
+  {
+    "name": "Tachiyomi: カクヨム (Kakuyomu 轻小说)",
+    "pkg": "eu.kanade.tachiyomi.extension.ja.kakuyomu",
+    "apk": "tachiyomi-ja.kakuyomu-v1.4.1.apk",
+    "lang": "ja",
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "カクヨム",
+        "lang": "ja",
+        "id": "4342592930842879888",
+        "baseUrl": "https://kakuyomu.jp"
+      }
+    ]
+  },
+  {
+    "name": "Tachiyomi: アルファポリス (AlphaPolis 轻小说)",
+    "pkg": "eu.kanade.tachiyomi.extension.ja.alphapolis",
+    "apk": "tachiyomi-ja.alphapolis-v1.4.1.apk",
+    "lang": "ja",
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "アルファポリス",
+        "lang": "ja",
+        "id": "5152809802604846831",
+        "baseUrl": "https://www.alphapolis.co.jp"
+      }
+    ]
+  },
+  {
+    "name": "Tachiyomi: NOVEL DAYS (讲谈社轻小说)",
+    "pkg": "eu.kanade.tachiyomi.extension.ja.noveldays",
+    "apk": "tachiyomi-ja.noveldays-v1.4.1.apk",
+    "lang": "ja",
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "NOVEL DAYS",
+        "lang": "ja",
+        "id": "4027794221919365121",
+        "baseUrl": "https://novel.daysneo.com"
       }
     ]
   }

@@ -21,11 +21,10 @@ class Sfacg : BaseNovelHttpSource() {
     override val baseUrl = "https://book.sfacg.com"
     override val supportsLatest = true
 
-    override fun headersBuilder(): Headers.Builder = Headers.Builder()
-        .add("User-Agent", DESKTOP_UA)
-        .add("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-        .add("Accept-Language", "zh-CN,zh;q=0.9")
-        .add("Referer", "$baseUrl/")
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+        .set("Accept-Language", "zh-CN,zh;q=0.9")
+        .set("Referer", "$baseUrl/")
 
     override fun popularMangaRequest(page: Int): Request =
         GET("$baseUrl/List/default.aspx?tid=-1&if=2&ud=1&PageIndex=$page", headers)

@@ -45,11 +45,10 @@ class Wenku8 : BaseNovelHttpSource() {
             Charset.forName("GBK")
         }
 
-    override fun headersBuilder(): Headers.Builder = Headers.Builder()
-        .add("User-Agent", DESKTOP_UA)
-        .add("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-        .add("Accept-Language", "zh-CN,zh;q=0.9,zh-TW;q=0.8")
-        .add("Referer", "$baseUrl/")
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+        .set("Accept-Language", "zh-CN,zh;q=0.9,zh-TW;q=0.8")
+        .set("Referer", "$baseUrl/")
 
     override fun popularMangaRequest(page: Int): Request =
         GET("$baseUrl/modules/article/toplist.php?sort=allvisit&page=$page&charset=$charsetParam", headers)
@@ -101,6 +100,7 @@ class Wenku8 : BaseNovelHttpSource() {
     private fun parseListResponse(response: Response): MangasPage {
         val finalUrl = response.request.url.toString()
         val html = decodeBytes(response.body?.bytes() ?: ByteArray(0))
+        throwIfCloudflareBlocked(response.code, html)
         val doc = Jsoup.parse(html, finalUrl)
 
         // Check if Wenku8 redirected single search hit directly to /book/{aid}.htm or articleinfo.php
@@ -167,6 +167,7 @@ class Wenku8 : BaseNovelHttpSource() {
 
     override fun mangaDetailsParse(response: Response): SManga {
         val html = decodeBytes(response.body?.bytes() ?: ByteArray(0))
+        throwIfCloudflareBlocked(response.code, html)
         val doc = Jsoup.parse(html, response.request.url.toString())
         return parseDetailDoc(doc)
     }
@@ -223,6 +224,7 @@ class Wenku8 : BaseNovelHttpSource() {
         val aid = extractAid(finalUrl) ?: ""
         val bucket = (aid.toIntOrNull() ?: 0) / 1000
         val html = decodeBytes(response.body?.bytes() ?: ByteArray(0))
+        val isCfBlocked = isCloudflareChallenge(response.code, html)
         val doc = Jsoup.parse(html, finalUrl)
 
         val chapters = ArrayList<SChapter>()
@@ -272,6 +274,10 @@ class Wenku8 : BaseNovelHttpSource() {
             }
         }
 
+        if (chapters.isEmpty() && isCfBlocked) {
+            throwExceptionForCloudflare(html)
+        }
+
         chapters.forEachIndexed { i, c -> c.chapter_number = (i + 1).toFloat() }
         chapters.reverse()
         return chapters
@@ -283,9 +289,14 @@ class Wenku8 : BaseNovelHttpSource() {
         val aid = match?.groupValues?.get(1)
         val cid = match?.groupValues?.get(2)
 
+        var lastCode = 0
+        var lastHtml = ""
         val html = try {
             rawClient.newCall(GET(fullUrl, headers)).execute().use { resp ->
-                if (!resp.isSuccessful) null else decodeBytes(resp.body?.bytes() ?: ByteArray(0))
+                lastCode = resp.code
+                val text = decodeBytes(resp.body?.bytes() ?: ByteArray(0))
+                lastHtml = text
+                if (!resp.isSuccessful) null else text
             }
         } catch (_: Throwable) {
             null
@@ -328,15 +339,18 @@ class Wenku8 : BaseNovelHttpSource() {
         }
 
         if (blocks.isEmpty()) {
+            val isIpBlock = lastHtml.contains("Attention Required!", ignoreCase = true) ||
+                lastHtml.contains("Sorry, you have been blocked", ignoreCase = true)
+            val isCf = isCloudflareChallenge(lastCode, lastHtml)
+            val reason = when {
+                isIpBlock -> "Cloudflare 直接封禁了当前网络 IP（Attention Required / 403），即使在 WebView 中也无法通过验证。请切换代理节点/网络环境后再试。"
+                isCf -> "本章触发了 Cloudflare 验证。已自动同步 WebView User-Agent；请点击右上角 WebView 图标打开 $baseUrl 完成一次验证后下拉刷新。"
+                else -> "本章暂无法直接加载（可能需登录轻小说文库、或该书已在网页端版权下架）。"
+            }
+            blocks.add(NovelBlock.Paragraph(reason, indent = false))
             blocks.add(
                 NovelBlock.Paragraph(
-                    "本章暂无法直接加载（可能需登录轻小说文库或通过 Cloudflare 验证，或该书已在网页端下架）。",
-                    indent = false,
-                )
-            )
-            blocks.add(
-                NovelBlock.Paragraph(
-                    "解决方法：1. 点击 Tachimanga 右上角 WebView 图标打开 $baseUrl 并登录账号；2. 或在插件设置中切换节点（wenku8.net / wenku8.cc）。",
+                    "替代阅读建议：轻小说文库目前 Cloudflare 防护较严，也可直接使用本仓库中的【哔哩轻小说】、【ESJ Zone】或【Hikarinagi 光凪轻小说】搜索同一本书。",
                     indent = false,
                 )
             )
@@ -393,6 +407,33 @@ class Wenku8 : BaseNovelHttpSource() {
         } catch (_: Throwable) {
             null
         }
+    }
+
+    private fun isCloudflareChallenge(code: Int, html: String): Boolean {
+        if (code == 403 || code == 503) {
+            if (html.contains("Cloudflare", ignoreCase = true) ||
+                html.contains("cf_chl_opt", ignoreCase = true) ||
+                html.contains("Just a moment", ignoreCase = true) ||
+                html.contains("Attention Required", ignoreCase = true)
+            ) return true
+        }
+        return html.contains("cf_chl_opt", ignoreCase = true) ||
+            html.contains("challenges.cloudflare.com", ignoreCase = true)
+    }
+
+    private fun throwIfCloudflareBlocked(code: Int, html: String) {
+        if (isCloudflareChallenge(code, html)) {
+            throwExceptionForCloudflare(html)
+        }
+    }
+
+    private fun throwExceptionForCloudflare(html: String): Nothing {
+        if (html.contains("Attention Required!", ignoreCase = true) ||
+            html.contains("Sorry, you have been blocked", ignoreCase = true)
+        ) {
+            throw Exception("轻小说文库返回 Cloudflare 403 封禁 (Attention Required)，请切换网络/代理节点后重试")
+        }
+        throw Exception("需进行 Cloudflare 验证：请在 WebView 中打开 $baseUrl 完成验证后刷新")
     }
 
     private fun decodeBytes(bytes: ByteArray): String = String(bytes, responseCharset)
@@ -462,7 +503,7 @@ class Wenku8 : BaseNovelHttpSource() {
         ListPreference(screen.context).apply {
             key = PREF_NODE
             title = "轻小说文库节点域名"
-            entries = arrayOf("www.wenku8.net (推荐)", "www.wenku8.cc", "www.wenku8.com")
+            entries = arrayOf("www.wenku8.net (主站 · 推荐)", "www.wenku8.cc (301 跳转至 .net)", "www.wenku8.com (301 跳转至 .net)")
             entryValues = arrayOf("https://www.wenku8.net", "https://www.wenku8.cc", "https://www.wenku8.com")
             setDefaultValue(DEFAULT_NODE)
             summary = "%s"
@@ -500,9 +541,6 @@ class Wenku8 : BaseNovelHttpSource() {
 
         private const val DEFAULT_NODE = "https://www.wenku8.net"
         private const val DEFAULT_APP_API = "http://app.wenku8.com/android.php"
-
-        private const val DESKTOP_UA =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
         private val BOOK_ID_REGEX = Regex("""/book/(\d+)\.htm""")
         private val NOVEL_ID_REGEX = Regex("""/novel/\d+/(\d+)/""")

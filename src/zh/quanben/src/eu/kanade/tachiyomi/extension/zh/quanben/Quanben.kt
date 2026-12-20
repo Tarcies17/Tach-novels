@@ -27,11 +27,10 @@ class Quanben : BaseNovelHttpSource() {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    override fun headersBuilder(): Headers.Builder = Headers.Builder()
-        .add("User-Agent", DESKTOP_UA)
-        .add("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-        .add("Accept-Language", "zh-CN,zh;q=0.9")
-        .add("Referer", "$baseUrl/")
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+        .set("Accept-Language", "zh-CN,zh;q=0.9")
+        .set("Referer", "$baseUrl/")
 
     private fun categoryUrl(cat: String, page: Int): String =
         if (page <= 1) "$baseUrl/c/$cat.html" else "$baseUrl/c/${cat}_$page.html"

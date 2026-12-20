@@ -6,19 +6,22 @@
 
 ---
 
-## 包含的 9 个轻小说与网文源
+## 包含的 12 个轻小说与网文源
 
 | 图标 | 插件名 | 语言 | 站点 / 特性 |
 | :---: | :--- | :---: | :--- |
-| <img src="src/zh/bilinovel/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **哔哩轻小说** | `zh` | 默认 `tw.linovelib.com`（正文完整无截断），支持切换 `bilinovel.com` / `linovelib.com`、多页章节自动拼接、隐藏章节跳转与全套文库筛选 |
-| <img src="src/zh/wenku8/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **轻小说文库** | `zh` | 支持 `wenku8.net` / `wenku8.cc` / `wenku8.com`、简繁切换（GBK/Big5）、`pic.777743.xyz` 插图加速、下架书 App API 回退 |
-| <img src="src/zh/esjzone/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **ESJ Zone** | `zh` | 支持 `esjzone.cc` / `esjzone.one` / `esjzone.me`、自动识别正序/倒序章节、`<details>` 分卷解析、分类与标签搜索 |
+| <img src="src/zh/bilinovel/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **哔哩轻小说** | `zh` | 默认 `tw.linovelib.com`（无 CF 盾、正文完整），支持多页章节自动拼接、隐藏章节跳转与全套文库筛选 |
+| <img src="src/zh/wenku8/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **轻小说文库** | `zh` | 支持 `wenku8.net`、简繁切换（GBK/Big5）、`pic.777743.xyz` 插图加速；已同步 WebView UA 修复 CF 验证循环（注：部分网络 IP 可能被 CF 403 直接封禁） |
+| <img src="src/zh/esjzone/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **ESJ Zone** | `zh` | 支持 `esjzone.cc` / `esjzone.one`（已移除失效的 `esjzone.me`）、自动识别正序/倒序章节、`<details>` 分卷解析、分类与标签搜索 |
 | <img src="src/zh/hikarinagi/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **Hikarinagi 光凪轻小说** | `zh` | 对接 `hikarinagi.org` v3 接口浏览/排行/搜索，支持通过 Tachimanga WebView 登录个人账号读取完整 EPUB 分卷并本地持久化缓存（不重复消耗额度） |
 | <img src="src/zh/sfacg/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **SF轻小说 · 菠萝包** | `zh` | 简体原创轻小说大站（`book.sfacg.com`），支持按题材/人气/最新/完结筛选、关键词搜索、分卷目录与免费章节正文排版，VIP 章节支持 WebView 登录后阅读 |
-| <img src="src/zh/piaotia/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **飘天文学** | `zh` | 老牌简体网文全站（`piaotia.com`），涵盖玄幻/武侠/都市/历史/科幻/同人等全部分类与点击/推荐榜、GBK 完整解码、无 Cloudflare 极速直连 |
+| <img src="src/zh/piaotia/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **飘天文学** | `zh` | 老牌简体网文全站（`piaotia.com`），涵盖玄幻/武侠/都市/历史/科幻/同人等全部分类与点击/推荐榜、GBK 完整解码、直连无 CF 挑战 |
 | <img src="src/zh/quanben/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **全本小说网** | `zh` | 简体完本小说库（`quanben.io`），支持 18 大分类、关键词全文检索、自动展开完整长篇目录，正文干净无广告 |
 | <img src="src/zh/faloo/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **飞卢小说网** | `zh` | 同人/二次元轻小说与脑洞爽文站（`b.faloo.com`），支持按题材分类、最新更新、关键词搜索与免费章节完整排版 |
-| <img src="src/ja/syosetu/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **小説家になろう** | `ja` | 对接官方 Narou API（排行/最新/N 码直达/全题材筛选）、长篇多页目录翻页、短篇支持、振假名显示开关、以及为无封面日轻**自动生成精美封面** |
+| <img src="src/ja/syosetu/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **小説家になろう** | `ja` | 对接官方 Narou API（排行/最新/N 码直达/全题材筛选）、长篇多页目录翻页、短篇支持、振假名显示开关、以及**自动生成精美封面** |
+| <img src="src/ja/kakuyomu/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **カクヨム (Kakuyomu)** | `ja` | 角川旗下主力日轻投稿平台（`kakuyomu.jp`），基于 `__NEXT_DATA__` 解析榜单/分类/搜索/分章目录、振假名开关、无 CF 直连 |
+| <img src="src/ja/alphapolis/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **アルファポリス (AlphaPolis)** | `ja` | 日本知名轻小说出版社与投稿平台（`alphapolis.co.jp`），支持人气/更新/搜索、自动获取 XSRF 令牌加载完整免费章节正文、振假名开关 |
+| <img src="src/ja/noveldays/res/mipmap-xxxhdpi/ic_launcher.png" width="32"/> | **NOVEL DAYS** | `ja` | 讲谈社旗下轻小说平台（`novel.daysneo.com`），支持原版封面缩略图、分类/完结筛选、关键词搜索、振假名开关、无 CF 直连 |
 
 ---
 
@@ -64,8 +67,8 @@
 # 运行纯 Kotlin 渲染器单元测试（生成示例 PNG 至 lib/novel-renderer/build/test-pngs/）
 ./gradlew :lib:novel-renderer:test
 
-# 编译全部 9 个签名正式版 APK
-./gradlew :ext-bilinovel:assembleRelease :ext-wenku8:assembleRelease :ext-esjzone:assembleRelease :ext-hikarinagi:assembleRelease :ext-sfacg:assembleRelease :ext-piaotia:assembleRelease :ext-quanben:assembleRelease :ext-faloo:assembleRelease :ext-syosetu:assembleRelease
+# 编译全部 12 个签名正式版 APK
+./gradlew :ext-bilinovel:assembleRelease :ext-wenku8:assembleRelease :ext-esjzone:assembleRelease :ext-hikarinagi:assembleRelease :ext-sfacg:assembleRelease :ext-piaotia:assembleRelease :ext-quanben:assembleRelease :ext-faloo:assembleRelease :ext-syosetu:assembleRelease :ext-kakuyomu:assembleRelease :ext-alphapolis:assembleRelease :ext-noveldays:assembleRelease
 
 # 生成 repo/ 目录（apk/, icon/, index.min.json, index.json, index.html）
 python scripts/generate_repo.py
