@@ -30,7 +30,8 @@ class Syosetu : BaseNovelHttpSource() {
     override val baseUrl = "https://ncode.syosetu.com"
     override val supportsLatest = true
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json: Json
+        get() = Json.Default
 
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,application/json;q=0.8,*/*;q=0.7")

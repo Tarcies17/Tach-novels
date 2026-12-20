@@ -29,7 +29,8 @@ class Kakuyomu : BaseNovelHttpSource() {
     override val baseUrl = "https://kakuyomu.jp"
     override val supportsLatest = true
 
-    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val json: Json
+        get() = Json.Default
 
     private val keepRuby: Boolean
         get() = preferences.getBoolean(PREF_KEEP_RUBY, false)

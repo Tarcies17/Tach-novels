@@ -58,7 +58,7 @@ EXTENSIONS = [
         "ext_name": "Hikarinagi 光凪轻小说",
         "source_name": "Hikarinagi 光凪轻小说",
         "base_url": "https://www.hikarinagi.org",
-        "version_code": 3,
+        "version_code": 4,
         "nsfw": 0,
     },
     {
@@ -108,7 +108,7 @@ EXTENSIONS = [
         "ext_name": "全本小说网 (简体小说)",
         "source_name": "全本小说网",
         "base_url": "https://www.quanben.io",
-        "version_code": 2,
+        "version_code": 3,
         "nsfw": 0,
     },
     {
@@ -128,7 +128,7 @@ EXTENSIONS = [
         "ext_name": "小説家になろう (轻小说)",
         "source_name": "小説家になろう",
         "base_url": "https://ncode.syosetu.com",
-        "version_code": 2,
+        "version_code": 3,
         "nsfw": 0,
     },
     {
@@ -138,7 +138,7 @@ EXTENSIONS = [
         "ext_name": "カクヨム (Kakuyomu 轻小说)",
         "source_name": "カクヨム",
         "base_url": "https://kakuyomu.jp",
-        "version_code": 1,
+        "version_code": 2,
         "nsfw": 0,
     },
     {
@@ -148,7 +148,7 @@ EXTENSIONS = [
         "ext_name": "アルファポリス (AlphaPolis 轻小说)",
         "source_name": "アルファポリス",
         "base_url": "https://www.alphapolis.co.jp",
-        "version_code": 1,
+        "version_code": 2,
         "nsfw": 0,
     },
     {
@@ -175,15 +175,19 @@ def tachiyomi_source_id(name: str, lang: str, version_id: int = 1) -> str:
     return str(val)
 
 
-def find_built_apk(module_dir: str) -> str:
+def find_built_apk(module_dir: str, version: str) -> str:
     release_dir = os.path.join(ROOT, module_dir, "build", "outputs", "apk", "release")
     if not os.path.isdir(release_dir):
         raise FileNotFoundError(f"Release APK directory missing: {release_dir}")
     apks = [f for f in os.listdir(release_dir) if f.endswith(".apk") and "unsigned" not in f]
     if not apks:
         raise FileNotFoundError(f"No signed release APK found in {release_dir} (check keystore/release.jks)")
+    matched = [f for f in apks if f"-v{version}" in f]
+    if matched:
+        matched.sort()
+        return os.path.join(release_dir, matched[0])
     apks.sort()
-    return os.path.join(release_dir, apks[0])
+    return os.path.join(release_dir, apks[-1])
 
 
 def main():
@@ -210,7 +214,7 @@ def main():
 
         dst_apk = os.path.join(APK_DIR, apk_filename)
         try:
-            src_apk = find_built_apk(ext["module_dir"])
+            src_apk = find_built_apk(ext["module_dir"], version)
             shutil.copy2(src_apk, dst_apk)
         except FileNotFoundError:
             if apk_filename in existing_apks:

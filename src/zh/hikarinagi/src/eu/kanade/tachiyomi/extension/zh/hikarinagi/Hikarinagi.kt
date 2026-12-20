@@ -51,13 +51,13 @@ class Hikarinagi : BaseNovelHttpSource() {
     override val baseUrl = "https://www.hikarinagi.org"
     override val supportsLatest = true
 
-    private val json = Json { ignoreUnknownKeys = true }
-    private val secureRandom by lazy { SecureRandom() }
+    private val json: Json
+        get() = Json.Default
 
-    private val epubCacheDir: File by lazy {
-        val dir = File(fontCacheDir.parentFile ?: fontCacheDir, "hikarinagi_epub_cache")
-        dir.apply { runCatching { mkdirs() } }
-    }
+    private fun epubCacheDir(): File =
+        File(fontCacheDir.parentFile ?: fontCacheDir, "hikarinagi_epub_cache").apply {
+            runCatching { mkdirs() }
+        }
 
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Accept", "application/json, text/plain, */*")
@@ -330,7 +330,8 @@ class Hikarinagi : BaseNovelHttpSource() {
         }
 
         // 1. Check persistent local EPUB cache first (zero redundant download / quota usage!)
-        val cachedEpub = File(epubCacheDir, "vol_${volId}.epub")
+        val cacheDir = epubCacheDir()
+        val cachedEpub = File(cacheDir, "vol_${volId}.epub")
         if (cachedEpub.exists() && cachedEpub.length() > 512L) {
             val parsed = runCatching { EpubParser.parse(cachedEpub.readBytes(), chapter.name) }.getOrNull()
             if (parsed != null && parsed.blocks.isNotEmpty()) {
@@ -414,7 +415,7 @@ class Hikarinagi : BaseNovelHttpSource() {
 
         // Cache locally so subsequent reads/pages are instant and never re-download
         runCatching {
-            val tmp = File(epubCacheDir, "vol_${volId}.epub.tmp")
+            val tmp = File(cacheDir, "vol_${volId}.epub.tmp")
             tmp.writeBytes(epubBytes)
             if (!tmp.renameTo(cachedEpub)) {
                 cachedEpub.writeBytes(epubBytes)
@@ -476,7 +477,7 @@ class Hikarinagi : BaseNovelHttpSource() {
         val aad = "download:$taskId:$fileIdx:$entryIdx"
 
         // Matches apps/consumer/web/app/utils/media/file-crypto.ts
-        val rawKey = ByteArray(64).also { secureRandom.nextBytes(it) }
+        val rawKey = ByteArray(64).also { SecureRandom().nextBytes(it) }
         val encodedKey = encodeBase64UrlNoPad(rawKey)
         val reqBody = """{"p":"$encodedKey"}""".toRequestBody("application/json; charset=utf-8".toMediaType())
 

@@ -31,7 +31,8 @@ class AlphaPolis : BaseNovelHttpSource() {
     override val baseUrl = "https://www.alphapolis.co.jp"
     override val supportsLatest = true
 
-    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val json: Json
+        get() = Json.Default
 
     private val keepRuby: Boolean
         get() = preferences.getBoolean(PREF_KEEP_RUBY, false)

@@ -25,7 +25,8 @@ class Quanben : BaseNovelHttpSource() {
     override val baseUrl = "https://www.quanben.io"
     override val supportsLatest = true
 
-    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val json: Json
+        get() = Json.Default
 
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
