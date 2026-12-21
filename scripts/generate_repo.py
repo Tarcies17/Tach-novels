@@ -58,7 +58,7 @@ EXTENSIONS = [
         "ext_name": "Hikarinagi 光凪轻小说",
         "source_name": "Hikarinagi 光凪轻小说",
         "base_url": "https://www.hikarinagi.org",
-        "version_code": 4,
+        "version_code": 5,
         "nsfw": 0,
     },
     {
@@ -138,7 +138,7 @@ EXTENSIONS = [
         "ext_name": "カクヨム (Kakuyomu 轻小说)",
         "source_name": "カクヨム",
         "base_url": "https://kakuyomu.jp",
-        "version_code": 2,
+        "version_code": 3,
         "nsfw": 0,
     },
     {

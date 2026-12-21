@@ -12,11 +12,11 @@ import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Headers
 import okhttp3.Request
 import okhttp3.Response
@@ -95,21 +95,18 @@ class Kakuyomu : BaseNovelHttpSource() {
         val apollo = extractApolloState(html) ?: return MangasPage(emptyList(), false)
 
         val orderedIds = LinkedHashSet<String>()
-        val rootQuery = apollo["ROOT_QUERY"]?.jsonObject
+        val rootQuery = apollo.obj("ROOT_QUERY")
         if (rootQuery != null) {
             for ((k, v) in rootQuery) {
                 if (k.startsWith("rankedWorks") || k.startsWith("searchWorks")) {
-                    val nodes = runCatching {
-                        val obj = v.jsonObject
-                        obj["nodes"]?.jsonArray ?: obj["edges"]?.jsonArray
-                    }.getOrNull() ?: continue
+                    val obj = v.asObj() ?: continue
+                    val nodes = obj.arr("nodes") ?: obj.arr("edges") ?: continue
                     for (node in nodes) {
-                        val ref = runCatching {
-                            val nObj = node.jsonObject
-                            nObj["__ref"]?.jsonPrimitive?.contentOrNull
-                                ?: nObj["work"]?.jsonObject?.get("__ref")?.jsonPrimitive?.contentOrNull
-                                ?: nObj["node"]?.jsonObject?.get("__ref")?.jsonPrimitive?.contentOrNull
-                        }.getOrNull() ?: continue
+                        val nObj = node.asObj() ?: continue
+                        val ref = nObj.str("__ref")
+                            ?: nObj.obj("work")?.str("__ref")
+                            ?: nObj.obj("node")?.str("__ref")
+                            ?: continue
                         if (ref.startsWith("Work:")) orderedIds.add(ref)
                     }
                 }
@@ -124,14 +121,14 @@ class Kakuyomu : BaseNovelHttpSource() {
 
         val mangas = ArrayList<SManga>(orderedIds.size)
         for (ref in orderedIds) {
-            val work = apollo[ref]?.jsonObject ?: continue
-            val id = work["id"]?.jsonPrimitive?.contentOrNull ?: continue
-            val title = work["title"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+            val work = apollo.obj(ref) ?: continue
+            val id = work.str("id") ?: continue
+            val title = work.str("title")?.trim().orEmpty()
             if (title.isEmpty()) continue
             val author = resolveAuthorName(apollo, work)
-            val genre = work["genre"]?.jsonPrimitive?.contentOrNull?.let { translateGenre(it) }
-            val intro = work["introduction"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
-            val statusStr = work["serialStatus"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            val genre = work.str("genre")?.let { translateGenre(it) }
+            val intro = work.str("introduction")?.trim().orEmpty()
+            val statusStr = work.str("serialStatus").orEmpty()
 
             mangas.add(
                 SManga.create().apply {
@@ -161,21 +158,21 @@ class Kakuyomu : BaseNovelHttpSource() {
         val html = response.body?.string().orEmpty()
         val apollo = extractApolloState(html)
         val wid = WORK_ID_REGEX.find(response.request.url.toString())?.groupValues?.get(1)
-        val work = if (apollo != null && wid != null) apollo["Work:$wid"]?.jsonObject else null
+        val work = if (apollo != null && wid != null) apollo.obj("Work:$wid") else null
 
         if (work != null && apollo != null) {
-            val title = work["title"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+            val title = work.str("title")?.trim().orEmpty()
             val author = resolveAuthorName(apollo, work).orEmpty()
-            val genre = work["genre"]?.jsonPrimitive?.contentOrNull?.let { translateGenre(it) }
-            val tags = work["tagLabels"]?.jsonArray
-                ?.mapNotNull { it.jsonPrimitive.contentOrNull }
+            val genre = work.str("genre")?.let { translateGenre(it) }
+            val tags = work.arr("tagLabels")
+                ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
                 ?.filter { it.isNotBlank() }
                 .orEmpty()
             val allGenres = (listOfNotNull(genre) + tags).distinct().joinToString(", ")
-            val catchphrase = work["catchphrase"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
-            val intro = work["introduction"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+            val catchphrase = work.str("catchphrase")?.trim().orEmpty()
+            val intro = work.str("introduction")?.trim().orEmpty()
             val desc = listOf(catchphrase, intro).filter { it.isNotEmpty() }.joinToString("\n\n")
-            val statusStr = work["serialStatus"]?.jsonPrimitive?.contentOrNull.orEmpty()
+            val statusStr = work.str("serialStatus").orEmpty()
 
             return SManga.create().apply {
                 this.title = title
@@ -213,25 +210,25 @@ class Kakuyomu : BaseNovelHttpSource() {
         val seen = HashSet<String>()
 
         if (apollo != null) {
-            val work = apollo["Work:$wid"]?.jsonObject
-            val tocRefs = work?.get("tableOfContentsV2")?.jsonArray
-                ?.mapNotNull { it.jsonObject["__ref"]?.jsonPrimitive?.contentOrNull }
+            val work = apollo.obj("Work:$wid")
+            val tocRefs = work?.arr("tableOfContentsV2")
+                ?.mapNotNull { it.asObj()?.str("__ref") }
                 .orEmpty()
 
             for (tocRef in tocRefs) {
-                val toc = apollo[tocRef]?.jsonObject ?: continue
-                val chapterRef = toc["chapter"]?.jsonObject?.get("__ref")?.jsonPrimitive?.contentOrNull
+                val toc = apollo.obj(tocRef) ?: continue
+                val chapterRef = toc.obj("chapter")?.str("__ref")
                 val chapterTitle = if (chapterRef != null) {
-                    apollo[chapterRef]?.jsonObject?.get("title")?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+                    apollo.obj(chapterRef)?.str("title")?.trim().orEmpty()
                 } else ""
 
-                val epRefs = toc["episodeUnions"]?.jsonArray
-                    ?.mapNotNull { it.jsonObject["__ref"]?.jsonPrimitive?.contentOrNull }
+                val epRefs = toc.arr("episodeUnions")
+                    ?.mapNotNull { it.asObj()?.str("__ref") }
                     .orEmpty()
                 for (epRef in epRefs) {
-                    val ep = apollo[epRef]?.jsonObject ?: continue
-                    val eid = ep["id"]?.jsonPrimitive?.contentOrNull ?: continue
-                    val epTitle = ep["title"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+                    val ep = apollo.obj(epRef) ?: continue
+                    val eid = ep.str("id") ?: continue
+                    val epTitle = ep.str("title")?.trim().orEmpty()
                     val epUrl = "/works/$wid/episodes/$eid"
                     if (!seen.add(epUrl) || epTitle.isEmpty()) continue
                     chapters.add(
@@ -306,18 +303,18 @@ class Kakuyomu : BaseNovelHttpSource() {
             ?: doc.getElementById("__NEXT_DATA__")?.data()
             ?: return null
         return runCatching {
-            val root = json.parseToJsonElement(nextData).jsonObject
-            root["props"]?.jsonObject?.get("pageProps")?.jsonObject?.get("__APOLLO_STATE__")?.jsonObject
+            val root = json.parseToJsonElement(nextData).asObj()
+            root?.obj("props")?.obj("pageProps")?.obj("__APOLLO_STATE__")
         }.getOrNull()
     }
 
     private fun resolveAuthorName(apollo: JsonObject, work: JsonObject): String? {
-        val alt = work["alternateAuthorName"]?.jsonPrimitive?.contentOrNull?.trim()
+        val alt = work.str("alternateAuthorName")?.trim()
         if (!alt.isNullOrEmpty()) return alt
-        val ref = work["author"]?.jsonObject?.get("__ref")?.jsonPrimitive?.contentOrNull ?: return null
-        val user = apollo[ref]?.jsonObject ?: return null
-        return user["activityName"]?.jsonPrimitive?.contentOrNull?.trim()
-            ?: user["name"]?.jsonPrimitive?.contentOrNull?.trim()
+        val ref = work.obj("author")?.str("__ref") ?: return null
+        val user = apollo.obj(ref) ?: return null
+        return user.str("activityName")?.trim()
+            ?: user.str("name")?.trim()
     }
 
     private fun translateGenre(key: String): String = when (key) {
@@ -384,6 +381,12 @@ class Kakuyomu : BaseNovelHttpSource() {
             setDefaultValue(false)
         }.let(screen::addPreference)
     }
+
+    private fun JsonElement?.asObj(): JsonObject? = this as? JsonObject
+    private fun JsonElement?.asArr(): JsonArray? = this as? JsonArray
+    private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
+    private fun JsonObject.arr(key: String): JsonArray? = this[key] as? JsonArray
+    private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
     companion object {
         private const val PREF_KEEP_RUBY = "kakuyomu_keep_ruby"

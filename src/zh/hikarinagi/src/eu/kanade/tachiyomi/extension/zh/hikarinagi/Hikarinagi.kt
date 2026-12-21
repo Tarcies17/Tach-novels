@@ -16,12 +16,10 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Headers
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
@@ -63,7 +61,6 @@ class Hikarinagi : BaseNovelHttpSource() {
         .set("Accept", "application/json, text/plain, */*")
         .set("Accept-Language", "zh-CN,zh;q=0.9")
         .set("Referer", "$baseUrl/light-novels")
-        .set("Origin", baseUrl)
 
     override fun popularMangaRequest(page: Int): Request {
         val readableParam = if (onlyReadableDefault) "&readable=true" else ""
@@ -121,26 +118,28 @@ class Hikarinagi : BaseNovelHttpSource() {
     }
 
     private fun parseInstantSearchResponse(response: Response): MangasPage {
-        val root = json.parseToJsonElement(response.body?.string().orEmpty()).jsonObject
-        val data = root["data"]?.jsonObject ?: return MangasPage(emptyList(), false)
-        val groups = data["groups"]?.jsonArray ?: return MangasPage(emptyList(), false)
+        val root = json.parseToJsonElement(response.body?.string().orEmpty()).asObj()
+            ?: return MangasPage(emptyList(), false)
+        val data = root.obj("data") ?: return MangasPage(emptyList(), false)
+        val groups = data.arr("groups") ?: return MangasPage(emptyList(), false)
 
         val mangas = ArrayList<SManga>()
         for (groupEl in groups) {
-            val g = groupEl.jsonObject
+            val g = groupEl.asObj() ?: continue
             if (g.str("type") != "light_novel") continue
-            val items = g["items"]?.jsonArray ?: continue
+            val items = g.arr("items") ?: continue
             for (itemEl in items) {
-                val item = itemEl.jsonObject
-                val id = item["id"]?.jsonPrimitive?.intOrNull ?: continue
+                val item = itemEl.asObj() ?: continue
+                val id = item.intVal("id") ?: continue
                 val title = item.str("title").ifBlank { item.str("name_cn") }.ifBlank { item.str("name") }
                 if (title.isEmpty()) continue
-                val coverSrc = item["cover"]?.jsonObject?.str("src")
+                val coverSrc = item.obj("cover")?.str("src")
                 mangas.add(
                     SManga.create().apply {
                         url = "/light-novels/$id"
                         this.title = title
                         thumbnail_url = buildImageUrl(coverSrc)
+                            ?: buildVirtualCoverUrl(title, "", "Hikarinagi")
                     }
                 )
             }
@@ -149,23 +148,24 @@ class Hikarinagi : BaseNovelHttpSource() {
     }
 
     private fun parseBrowseResponse(response: Response): MangasPage {
-        val root = json.parseToJsonElement(response.body?.string().orEmpty()).jsonObject
-        val listObj = root["list"]?.jsonObject ?: root["data"]?.jsonObject ?: root
-        val items: JsonArray = listObj["items"]?.jsonArray
-            ?: listObj["data"]?.jsonArray
-            ?: root["ranking"]?.jsonObject?.get("items")?.jsonArray
+        val root = json.parseToJsonElement(response.body?.string().orEmpty()).asObj()
+            ?: return MangasPage(emptyList(), false)
+        val listObj = root.obj("list") ?: root.obj("data") ?: root
+        val items: JsonArray = listObj.arr("items")
+            ?: listObj.arr("data")
+            ?: root.obj("ranking")?.arr("items")
             ?: return MangasPage(emptyList(), false)
 
         val mangas = ArrayList<SManga>(items.size)
         for (el in items) {
-            val obj = el.jsonObject
-            val id = obj["id"]?.jsonPrimitive?.intOrNull ?: continue
+            val obj = el.asObj() ?: continue
+            val id = obj.intVal("id") ?: continue
             val title = obj.str("name_cn").ifBlank { obj.str("name") }
             if (title.isEmpty()) continue
 
             val coverSrc = extractFirstCoverSrc(obj)
-            val authorName = obj["author"]?.jsonObject?.str("name")
-            val bunkoName = obj["bunko"]?.jsonObject?.str("name")
+            val authorName = obj.obj("author")?.str("name")?.takeIf { it.isNotEmpty() }
+            val bunkoName = obj.obj("bunko")?.str("name")?.takeIf { it.isNotEmpty() }
 
             mangas.add(
                 SManga.create().apply {
@@ -174,16 +174,16 @@ class Hikarinagi : BaseNovelHttpSource() {
                     author = authorName
                     thumbnail_url = buildImageUrl(coverSrc)
                         ?: buildVirtualCoverUrl(title, authorName.orEmpty(), bunkoName?.ifBlank { "Hikarinagi" } ?: "Hikarinagi")
-                    status = parseNovelStatus(obj.str("novel_status"))
+                    status = parseNovelStatus(obj.str("novel_status").ifBlank { obj.str("publication_status") })
                 }
             )
         }
 
         val currentPage = response.request.url.queryParameter("page")?.toIntOrNull() ?: 1
-        val metaObj = listObj["meta"]?.jsonObject ?: listObj["pagination"]?.jsonObject
-        val totalPages = metaObj?.get("total_pages")?.jsonPrimitive?.intOrNull
-            ?: metaObj?.get("totalPages")?.jsonPrimitive?.intOrNull
-            ?: listObj["total_pages"]?.jsonPrimitive?.intOrNull
+        val metaObj = listObj.obj("meta") ?: listObj.obj("pagination")
+        val totalPages = metaObj?.intVal("total_pages")
+            ?: metaObj?.intVal("totalPages")
+            ?: listObj.intVal("total_pages")
         val hasNext = if (totalPages != null) currentPage < totalPages else mangas.size >= 40
         return MangasPage(mangas, hasNext)
     }
@@ -194,20 +194,20 @@ class Hikarinagi : BaseNovelHttpSource() {
     }
 
     override fun mangaDetailsParse(response: Response): SManga {
-        val root = json.parseToJsonElement(response.body?.string().orEmpty()).jsonObject
-        val novel = root["light_novel"]?.jsonObject ?: return SManga.create()
+        val root = json.parseToJsonElement(response.body?.string().orEmpty()).asObj() ?: return SManga.create()
+        val novel = root.obj("light_novel") ?: return SManga.create()
         val titleCn = novel.str("name_cn")
         val titleJp = novel.str("name")
         val displayTitle = titleCn.ifBlank { titleJp }
 
         val coverSrc = extractFirstCoverSrc(novel)
 
-        var authorName: String? = novel["author"]?.jsonObject?.str("name")?.takeIf { it.isNotEmpty() }
+        var authorName: String? = novel.obj("author")?.str("name")?.takeIf { it.isNotEmpty() }
         var artistName: String? = null
-        root["people"]?.jsonArray?.forEach { pe ->
-            val p = pe.jsonObject
+        root.arr("people")?.forEach { pe ->
+            val p = pe.asObj() ?: return@forEach
             val role = (p.str("code").ifBlank { p.str("relation") }.ifBlank { p.str("role") }).uppercase()
-            val personObj = p["person"]?.jsonObject
+            val personObj = p.obj("person")
             val pName = personObj?.str("trans_name")?.takeIf { it.isNotEmpty() }
                 ?: personObj?.str("name")?.takeIf { it.isNotEmpty() }
                 ?: p.str("name")
@@ -220,15 +220,16 @@ class Hikarinagi : BaseNovelHttpSource() {
             }
         }
 
-        val tags = root["tags"]?.jsonArray?.mapNotNull { te ->
-            val to = te.jsonObject
-            to["tag"]?.jsonObject?.str("name")?.takeIf { it.isNotEmpty() }
+        val tags = root.arr("tags")?.mapNotNull { te ->
+            val to = te.asObj() ?: return@mapNotNull null
+            to.obj("tag")?.str("name")?.takeIf { it.isNotEmpty() }
                 ?: to.str("name").takeIf { it.isNotEmpty() }
         }?.distinct().orEmpty()
 
         val summary = novel.str("summary_cn").ifBlank { novel.str("summary") }.ifBlank { novel.str("description") }
-        val bunko = novel["bunko"]?.jsonObject?.str("name")
-        val rating = root["rate_stats"]?.jsonObject?.get("average")?.jsonPrimitive?.doubleOrNull
+        val bunko = novel.obj("bunko")?.str("name")?.takeIf { it.isNotEmpty() }
+            ?: root.arr("sets")?.firstOrNull()?.asObj()?.str("name")?.takeIf { it.isNotEmpty() }
+        val rating = root.obj("rate_stats")?.doubleVal("average")
 
         val desc = buildString {
             if (titleJp.isNotEmpty() && titleJp != displayTitle) {
@@ -249,7 +250,7 @@ class Hikarinagi : BaseNovelHttpSource() {
             author = authorName
             artist = artistName
             genre = tags.joinToString(", ")
-            status = parseNovelStatus(novel.str("novel_status"))
+            status = parseNovelStatus(novel.str("novel_status").ifBlank { novel.str("publication_status") })
             description = desc.trim()
             thumbnail_url = buildImageUrl(coverSrc)
                 ?: buildVirtualCoverUrl(displayTitle, authorName.orEmpty(), bunko?.ifBlank { "Hikarinagi" } ?: "Hikarinagi")
@@ -262,28 +263,28 @@ class Hikarinagi : BaseNovelHttpSource() {
     }
 
     override fun chapterListParse(response: Response): List<SChapter> {
-        val root = json.parseToJsonElement(response.body?.string().orEmpty()).jsonObject
-        val novel = root["light_novel"]?.jsonObject ?: return emptyList()
-        val seriesId = novel["id"]?.jsonPrimitive?.intOrNull ?: return emptyList()
+        val root = json.parseToJsonElement(response.body?.string().orEmpty()).asObj() ?: return emptyList()
+        val novel = root.obj("light_novel") ?: return emptyList()
+        val seriesId = novel.intVal("id") ?: return emptyList()
 
         // Prefer volumes from sets (preserves edition grouping), fallback to flat volumes[]
         val volumePairs = ArrayList<Pair<String, JsonObject>>()
         val seenVolIds = HashSet<Int>()
 
-        root["sets"]?.jsonArray?.forEach { setEl ->
-            val setObj = setEl.jsonObject
+        root.arr("sets")?.forEach { setEl ->
+            val setObj = setEl.asObj() ?: return@forEach
             val setName = setObj.str("name")
-            setObj["volumes"]?.jsonArray?.forEach { vEl ->
-                val v = vEl.jsonObject
-                val vid = v["id"]?.jsonPrimitive?.intOrNull ?: return@forEach
+            setObj.arr("volumes")?.forEach { vEl ->
+                val v = vEl.asObj() ?: return@forEach
+                val vid = v.intVal("id") ?: return@forEach
                 if (seenVolIds.add(vid)) {
                     volumePairs.add(setName to v)
                 }
             }
         }
-        root["volumes"]?.jsonArray?.forEach { vEl ->
-            val v = vEl.jsonObject
-            val vid = v["id"]?.jsonPrimitive?.intOrNull ?: return@forEach
+        root.arr("volumes")?.forEach { vEl ->
+            val v = vEl.asObj() ?: return@forEach
+            val vid = v.intVal("id") ?: return@forEach
             if (seenVolIds.add(vid)) {
                 volumePairs.add("" to v)
             }
@@ -291,10 +292,10 @@ class Hikarinagi : BaseNovelHttpSource() {
 
         val chapters = ArrayList<SChapter>()
         for ((setName, vol) in volumePairs) {
-            val volId = vol["id"]?.jsonPrimitive?.intOrNull ?: continue
-            val label = vol.str("volume_label").ifBlank { vol["volume_number"]?.jsonPrimitive?.content.orEmpty() }
+            val volId = vol.intVal("id") ?: continue
+            val label = vol.str("volume_label").ifBlank { vol.str("volume_number") }
             val volName = vol.str("name_cn").ifBlank { vol.str("name") }
-            val readable = vol["readable"]?.jsonPrimitive?.booleanOrNull ?: true
+            val readable = vol.boolVal("online_reading_available") ?: vol.boolVal("readable") ?: true
             val prefix = buildString {
                 if (setName.isNotEmpty() && volumePairs.any { it.first != setName }) {
                     append("[$setName] ")
@@ -308,7 +309,7 @@ class Hikarinagi : BaseNovelHttpSource() {
                 SChapter.create().apply {
                     url = "/light-novel-volumes/$volId/read?seriesId=$seriesId&volId=$volId"
                     name = display
-                    chapter_number = vol["volume_number"]?.jsonPrimitive?.content?.toFloatOrNull()
+                    chapter_number = vol.str("volume_number").toFloatOrNull()
                         ?: (chapters.size + 1).toFloat()
                 }
             )
@@ -368,7 +369,9 @@ class Hikarinagi : BaseNovelHttpSource() {
             )
         }
 
-        val quoteJson = unwrapData(json.parseToJsonElement(quoteResp.second).jsonObject)
+        val quoteRoot = runCatching { json.parseToJsonElement(quoteResp.second).asObj() }.getOrNull()
+            ?: return noticeChapter(chapter.name, listOf("分卷响应格式异常，请稍后重试。"))
+        val quoteJson = unwrapData(quoteRoot)
         val blocked = quoteJson.str("blocked")
         if (blocked.isNotEmpty()) {
             return noticeChapter(
@@ -377,8 +380,8 @@ class Hikarinagi : BaseNovelHttpSource() {
             )
         }
 
-        val requiredCards = quoteJson["required_cards"]?.jsonPrimitive?.intOrNull ?: 0
-        val availableCards = quoteJson["cards"]?.jsonObject?.get("available")?.jsonPrimitive?.intOrNull ?: Int.MAX_VALUE
+        val requiredCards = quoteJson.intVal("required_cards") ?: 0
+        val availableCards = quoteJson.obj("cards")?.intVal("available") ?: Int.MAX_VALUE
         if (requiredCards > availableCards) {
             return noticeChapter(
                 "Hikarinagi 下载卡不足",
@@ -394,8 +397,10 @@ class Hikarinagi : BaseNovelHttpSource() {
             return noticeChapter(chapter.name, listOf("创建下载任务失败 (HTTP ${taskResp.first})。", taskResp.second.take(240)))
         }
 
-        val taskJson = unwrapData(json.parseToJsonElement(taskResp.second).jsonObject)
-        val taskId = taskJson["id"]?.jsonPrimitive?.intOrNull
+        val taskRoot = runCatching { json.parseToJsonElement(taskResp.second).asObj() }.getOrNull()
+            ?: return noticeChapter(chapter.name, listOf("下载任务响应格式异常。"))
+        val taskJson = unwrapData(taskRoot)
+        val taskId = taskJson.intVal("id")
             ?: return noticeChapter(chapter.name, listOf("未能从响应中获取任务 ID。"))
 
         // 4. Request download manifest
@@ -405,9 +410,11 @@ class Hikarinagi : BaseNovelHttpSource() {
             return noticeChapter(chapter.name, listOf("获取清单失败 (HTTP ${manifestResp.first})。", manifestResp.second.take(240)))
         }
 
-        val manifest = unwrapData(json.parseToJsonElement(manifestResp.second).jsonObject)
-        val files = manifest["files"]?.jsonArray
-        val firstFile = files?.firstOrNull()?.jsonObject
+        val manifestRoot = runCatching { json.parseToJsonElement(manifestResp.second).asObj() }.getOrNull()
+            ?: return noticeChapter(chapter.name, listOf("分卷清单响应格式异常。"))
+        val manifest = unwrapData(manifestRoot)
+        val files = manifest.arr("files")
+        val firstFile = files?.firstOrNull()?.asObj()
             ?: return noticeChapter(chapter.name, listOf("分卷清单为空，暂不可阅读。"))
 
         val epubBytes = assembleEpubFromManifest(taskId, firstFile)
@@ -431,9 +438,9 @@ class Hikarinagi : BaseNovelHttpSource() {
     }
 
     private fun assembleEpubFromManifest(taskId: Int, fileObj: JsonObject): ByteArray? {
-        val fileIdx = fileObj["index"]?.jsonPrimitive?.intOrNull ?: 0
-        val entries = fileObj["entries"]?.jsonArray ?: return null
-        val isZipEntries = entries.any { it.jsonObject.str("path").isNotEmpty() }
+        val fileIdx = fileObj.intVal("index") ?: 0
+        val entries = fileObj.arr("entries") ?: return null
+        val isZipEntries = entries.any { it.asObj()?.str("path").orEmpty().isNotEmpty() }
 
         return if (isZipEntries) {
             val baos = ByteArrayOutputStream(256 * 1024)
@@ -441,7 +448,7 @@ class Hikarinagi : BaseNovelHttpSource() {
             var ok = true
             try {
                 for (entryEl in entries) {
-                    val entry = entryEl.jsonObject
+                    val entry = entryEl.asObj() ?: continue
                     val path = entry.str("path")
                     if (path.isBlank()) continue
                     val data = fetchManifestEntry(taskId, fileIdx, entry)
@@ -460,7 +467,8 @@ class Hikarinagi : BaseNovelHttpSource() {
         } else {
             val baos = ByteArrayOutputStream(256 * 1024)
             for (entryEl in entries) {
-                val data = fetchManifestEntry(taskId, fileIdx, entryEl.jsonObject) ?: return null
+                val entry = entryEl.asObj() ?: return null
+                val data = fetchManifestEntry(taskId, fileIdx, entry) ?: return null
                 baos.write(data)
             }
             baos.toByteArray()
@@ -472,7 +480,7 @@ class Hikarinagi : BaseNovelHttpSource() {
         if (kind == "text") {
             return entry.str("data").toByteArray(Charsets.UTF_8)
         }
-        val entryIdx = entry["index"]?.jsonPrimitive?.intOrNull ?: return null
+        val entryIdx = entry.intVal("index") ?: return null
         val url = "$baseUrl/api/v3/user/me/downloads/$taskId/files/$fileIdx/chunks/$entryIdx/content"
         val aad = "download:$taskId:$fileIdx:$entryIdx"
 
@@ -486,6 +494,7 @@ class Hikarinagi : BaseNovelHttpSource() {
             .post(reqBody)
             .headers(
                 headers.newBuilder()
+                    .set("Origin", baseUrl)
                     .set("Accept", "application/octet-stream")
                     .set("Content-Type", "application/json")
                     .build()
@@ -526,6 +535,7 @@ class Hikarinagi : BaseNovelHttpSource() {
                 .post(body)
                 .headers(
                     headers.newBuilder()
+                        .set("Origin", baseUrl)
                         .set("Content-Type", "application/json")
                         .set("Accept", "application/json")
                         .build()
@@ -548,10 +558,10 @@ class Hikarinagi : BaseNovelHttpSource() {
     }
 
     private fun extractFirstCoverSrc(obj: JsonObject): String? {
-        val covers = obj["covers"] as? JsonArray ?: return obj["cover"]?.jsonObject?.str("src")?.takeIf { it.isNotEmpty() }
+        val covers = obj.arr("covers") ?: return obj.obj("cover")?.str("src")?.takeIf { it.isNotEmpty() }
         for (c in covers) {
-            val co = c.jsonObject
-            val src = co["media"]?.jsonObject?.str("src")?.takeIf { it.isNotEmpty() }
+            val co = c.asObj() ?: continue
+            val src = co.obj("media")?.str("src")?.takeIf { it.isNotEmpty() }
                 ?: co.str("src").takeIf { it.isNotEmpty() }
             if (src != null) return src
         }
@@ -584,9 +594,16 @@ class Hikarinagi : BaseNovelHttpSource() {
         return map
     }
 
+    private fun JsonElement?.asObj(): JsonObject? = this as? JsonObject
+    private fun JsonElement?.asArr(): JsonArray? = this as? JsonArray
+    private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
+    private fun JsonObject.arr(key: String): JsonArray? = this[key] as? JsonArray
+    private fun JsonObject.intVal(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
+    private fun JsonObject.boolVal(key: String): Boolean? = (this[key] as? JsonPrimitive)?.booleanOrNull
+    private fun JsonObject.doubleVal(key: String): Double? = (this[key] as? JsonPrimitive)?.doubleOrNull
+
     private fun JsonObject.str(key: String): String {
-        val el: JsonElement = this[key] ?: return ""
-        val p = runCatching { el.jsonPrimitive }.getOrNull() ?: return ""
+        val p = this[key] as? JsonPrimitive ?: return ""
         return if (p.isString) p.content.trim() else p.content.takeUnless { it == "null" }?.trim().orEmpty()
     }
 
