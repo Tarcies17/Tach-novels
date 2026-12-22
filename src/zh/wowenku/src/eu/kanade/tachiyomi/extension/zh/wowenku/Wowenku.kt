@@ -25,7 +25,12 @@ class Wowenku : BaseNovelHttpSource() {
     override val baseUrl = "https://www.wowenku.com"
     override val supportsLatest = true
 
-    private val gbk: Charset = runCatching { Charset.forName("GB18030") }.getOrElse { Charset.forName("GBK") }
+    private val gbk: Charset
+        get() = try {
+            Charset.forName("GB18030")
+        } catch (_: Throwable) {
+            Charset.forName("GBK")
+        }
 
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
@@ -90,6 +95,7 @@ class Wowenku : BaseNovelHttpSource() {
     private fun parseListResponse(response: Response): MangasPage {
         val finalUrl = response.request.url.toString()
         val html = decodeGbk(response.body?.bytes())
+        throwIfCloudflareBlocked(response.code, html)
         val doc = Jsoup.parse(html, finalUrl)
 
         // Single exact search hit redirects directly to /books/read_{id}.html
@@ -170,6 +176,7 @@ class Wowenku : BaseNovelHttpSource() {
     override fun mangaDetailsParse(response: Response): SManga {
         val finalUrl = response.request.url.toString()
         val html = decodeGbk(response.body?.bytes())
+        throwIfCloudflareBlocked(response.code, html)
         val doc = Jsoup.parse(html, finalUrl)
         return parseDetailDoc(doc, finalUrl)
     }
@@ -222,6 +229,7 @@ class Wowenku : BaseNovelHttpSource() {
         val finalUrl = response.request.url.toString()
         val dirPath = "/" + finalUrl.substringAfter("://").substringAfter("/").substringBeforeLast("/") + "/"
         val html = decodeGbk(response.body?.bytes())
+        throwIfCloudflareBlocked(response.code, html)
         val doc = Jsoup.parse(html, finalUrl)
 
         val chapters = ArrayList<SChapter>()
@@ -272,10 +280,15 @@ class Wowenku : BaseNovelHttpSource() {
 
     override fun loadNovelChapter(chapter: SChapter): NovelChapter {
         val fullUrl = resolveUrl(baseUrl, chapter.url)
+        var lastCode = 0
+        var lastHtml = ""
         val html = try {
             val resp = rawClient.newCall(GET(fullUrl, headers)).execute()
             try {
-                if (resp.isSuccessful) decodeGbk(resp.body?.bytes()) else null
+                lastCode = resp.code
+                val text = decodeGbk(resp.body?.bytes())
+                lastHtml = text
+                if (resp.isSuccessful) text else null
             } finally {
                 resp.close()
             }
@@ -283,13 +296,22 @@ class Wowenku : BaseNovelHttpSource() {
             null
         } ?: return NovelChapter(
             chapter.name,
-            listOf(NovelBlock.Paragraph("神凑轻小说文库章节加载失败，请检查网络连接后重试。", indent = false)),
+            listOf(
+                NovelBlock.Paragraph(
+                    if (isCloudflareChallenge(lastCode, lastHtml)) {
+                        "神凑轻小说文库触发了 Cloudflare 验证，请点击右上角 WebView 图标打开 $baseUrl 完成一次验证后刷新。"
+                    } else {
+                        "神凑轻小说文库章节加载失败，请检查网络连接后重试。"
+                    },
+                    indent = false,
+                )
+            ),
         )
 
         val doc = Jsoup.parse(html, fullUrl)
         val pageTitle = doc.title().substringBefore("-神凑").trim().ifBlank { chapter.name }
 
-        val blocks = ArrayList<NovelBlock>()
+        val rawBlocks = ArrayList<NovelBlock>()
         val goIdx = html.indexOf("<!--go-->")
         val overIdx = html.indexOf("<!--over-->")
         if (goIdx >= 0) {
@@ -299,11 +321,20 @@ class Wowenku : BaseNovelHttpSource() {
                 html.substring(goIdx + 9)
             }
             val fragment = Jsoup.parseBodyFragment(slice, fullUrl).body()
-            blocks.addAll(parseHtmlContainerToBlocks(fragment, fullUrl, referer = fullUrl))
+            rawBlocks.addAll(parseHtmlContainerToBlocks(fragment, fullUrl, referer = fullUrl))
         } else {
             val fallback = doc.getElementById("content") ?: doc.getElementById("BookSee_Mid")
             if (fallback != null) {
-                blocks.addAll(parseHtmlContainerToBlocks(fallback, fullUrl, referer = fullUrl))
+                rawBlocks.addAll(parseHtmlContainerToBlocks(fallback, fullUrl, referer = fullUrl))
+            }
+        }
+
+        val blocks = ArrayList<NovelBlock>(rawBlocks.size)
+        for (b in rawBlocks) {
+            if (b is NovelBlock.Image) {
+                blocks.add(b.copy(url = rewriteLegacyImageUrl(b.url)))
+            } else {
+                blocks.add(b)
             }
         }
 
@@ -311,6 +342,33 @@ class Wowenku : BaseNovelHttpSource() {
             blocks.add(NovelBlock.Paragraph("未能提取到本章正文内容，请点击右上角 WebView 图标检查原网页。", indent = false))
         }
         return NovelChapter(title = pageTitle, blocks = blocks)
+    }
+
+    private fun rewriteLegacyImageUrl(url: String): String {
+        return when {
+            url.startsWith("http://www.shencou.com/") -> url.replaceFirst("http://www.shencou.com/", "https://www.wowenku.com/")
+            url.startsWith("https://www.shencou.com/") -> url.replaceFirst("https://www.shencou.com/", "https://www.wowenku.com/")
+            url.startsWith("http://www.wowenku.com/") -> url.replaceFirst("http://www.wowenku.com/", "https://www.wowenku.com/")
+            else -> url
+        }
+    }
+
+    private fun isCloudflareChallenge(code: Int, html: String): Boolean {
+        if (code == 403 || code == 503) {
+            if (html.contains("Cloudflare", ignoreCase = true) ||
+                html.contains("cf_chl_opt", ignoreCase = true) ||
+                html.contains("Just a moment", ignoreCase = true) ||
+                html.contains("Attention Required", ignoreCase = true)
+            ) return true
+        }
+        return html.contains("cf_chl_opt", ignoreCase = true) ||
+            html.contains("challenges.cloudflare.com", ignoreCase = true)
+    }
+
+    private fun throwIfCloudflareBlocked(code: Int, html: String) {
+        if (isCloudflareChallenge(code, html)) {
+            throw Exception("神凑轻小说文库触发了 Cloudflare 验证：请点击右上角 WebView 打开 $baseUrl 完成验证后刷新")
+        }
     }
 
     override fun isNoiseLine(line: String): Boolean {

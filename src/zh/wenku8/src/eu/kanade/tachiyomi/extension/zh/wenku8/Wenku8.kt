@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.extension.zh.wenku8
 
-import android.util.Base64
 import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.PreferenceScreen
@@ -350,7 +349,7 @@ class Wenku8 : BaseNovelHttpSource() {
             blocks.add(NovelBlock.Paragraph(reason, indent = false))
             blocks.add(
                 NovelBlock.Paragraph(
-                    "替代阅读建议：轻小说文库目前 Cloudflare 防护较严，也可直接使用本仓库中的【哔哩轻小说】、【ESJ Zone】或【Hikarinagi 光凪轻小说】搜索同一本书。",
+                    "替代阅读建议：轻小说文库目前 Cloudflare 防护较严，也可直接使用本仓库中的【轻之国度】、【哔哩轻小说】、【哔哩轻小说文库】或【轻小说百科】免费阅读同一本书。",
                     indent = false,
                 )
             )
@@ -389,7 +388,7 @@ class Wenku8 : BaseNovelHttpSource() {
         val endpoint = preferences.getString(PREF_APP_API, DEFAULT_APP_API)?.trim().orEmpty()
         if (endpoint.isEmpty()) return null
         return try {
-            val encoded = Base64.encodeToString(param.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+            val encoded = encodeBase64(param.toByteArray(Charsets.UTF_8))
             val body = FormBody.Builder()
                 .add("appver", "1.18")
                 .add("request", encoded)
@@ -400,13 +399,34 @@ class Wenku8 : BaseNovelHttpSource() {
                 .post(body)
                 .header("User-Agent", "Dalvik/2.1.0 (Linux; U; Android 14; Pixel 8)")
                 .build()
-            rawClient.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return null
-                resp.body?.string()
+            val resp = rawClient.newCall(req).execute()
+            try {
+                if (resp.isSuccessful) resp.body?.string() else null
+            } finally {
+                resp.close()
             }
         } catch (_: Throwable) {
             null
         }
+    }
+
+    private fun encodeBase64(data: ByteArray): String {
+        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        val sb = StringBuilder(((data.size + 2) / 3) * 4)
+        var i = 0
+        while (i < data.size) {
+            val b0 = data[i].toInt() and 0xFF
+            val hasB1 = i + 1 < data.size
+            val hasB2 = i + 2 < data.size
+            val b1 = if (hasB1) data[i + 1].toInt() and 0xFF else 0
+            val b2 = if (hasB2) data[i + 2].toInt() and 0xFF else 0
+            sb.append(alphabet[(b0 ushr 2) and 0x3F])
+            sb.append(alphabet[((b0 shl 4) or (b1 ushr 4)) and 0x3F])
+            sb.append(if (hasB1) alphabet[((b1 shl 2) or (b2 ushr 6)) and 0x3F] else '=')
+            sb.append(if (hasB2) alphabet[b2 and 0x3F] else '=')
+            i += 3
+        }
+        return sb.toString()
     }
 
     private fun isCloudflareChallenge(code: Int, html: String): Boolean {

@@ -77,6 +77,13 @@ class Bilinovel : BaseNovelHttpSource() {
         val html = response.body?.string().orEmpty()
         val doc = Jsoup.parse(html, finalUrl)
 
+        if (doc.title().contains("搜索验证") ||
+            doc.title().contains("搜索驗證") ||
+            doc.selectFirst("input[name=search_challenge]") != null
+        ) {
+            throw Exception("哔哩轻小说需要完成一次搜索验证码（通过后 30 分钟免验证）：请点击右上角 WebView 图标完成验证后重新搜索")
+        }
+
         // Single exact search match sometimes redirects directly to /novel/{id}.html
         if (NOVEL_DETAIL_REGEX.containsMatchIn(finalUrl) && doc.select("li.book-li").isEmpty()) {
             val manga = parseDetailDocument(doc).apply {
@@ -290,6 +297,7 @@ class Bilinovel : BaseNovelHttpSource() {
 
             val contentEl = doc.selectFirst("#acontent, #TextContent, .read-content")
             if (contentEl != null) {
+                contentEl.select(".dag, .cgo, .adv, ins, script, style, img[src*=aspx.homes], img[src*=720-150]").remove()
                 allBlocks.addAll(parseHtmlContainerToBlocks(contentEl, currentUrl, referer = "$baseUrl/"))
             }
 
@@ -318,9 +326,11 @@ class Bilinovel : BaseNovelHttpSource() {
                 .url(url)
                 .headers(headers.newBuilder().set("Referer", referer).build())
                 .build()
-            rawClient.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return null
-                resp.body?.string()
+            val resp = rawClient.newCall(req).execute()
+            try {
+                if (resp.isSuccessful) resp.body?.string() else null
+            } finally {
+                resp.close()
             }
         } catch (_: Throwable) {
             null
@@ -409,13 +419,15 @@ class Bilinovel : BaseNovelHttpSource() {
             key = PREF_MIRROR
             title = "哔哩轻小说站点镜像"
             entries = arrayOf(
-                "tw.linovelib.com (推荐 · 无 CF 盾 · 正文完整)",
-                "www.bilinovel.com (简体移动站 · 部分网络超时)",
-                "www.linovelib.com (简体桌面站 · 含 CF 盾)",
+                "www.bilinovel.com (简体 · 推荐 · 无 CF 盾)",
+                "www.bilinovel.net (简体备用 · 无 CF 盾)",
+                "tw.linovelib.com (繁体备用 · 无 CF 盾)",
+                "www.linovelib.com (简体桌面站)",
             )
             entryValues = arrayOf(
-                "https://tw.linovelib.com",
                 "https://www.bilinovel.com",
+                "https://www.bilinovel.net",
+                "https://tw.linovelib.com",
                 "https://www.linovelib.com",
             )
             setDefaultValue(DEFAULT_MIRROR)
@@ -425,7 +437,7 @@ class Bilinovel : BaseNovelHttpSource() {
 
     companion object {
         private const val PREF_MIRROR = "bilinovel_mirror"
-        private const val DEFAULT_MIRROR = "https://tw.linovelib.com"
+        private const val DEFAULT_MIRROR = "https://www.bilinovel.com"
         private const val MAX_SUBPAGES = 20
 
         private val NOVEL_DETAIL_REGEX = Regex("""/novel/(\d+)\.html""")

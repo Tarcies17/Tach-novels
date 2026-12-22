@@ -23,6 +23,12 @@ include(":lib:novel-source")
 include(":ext-bilinovel")
 project(":ext-bilinovel").projectDir = file("src/zh/bilinovel")
 
+include(":ext-lightnovel")
+project(":ext-lightnovel").projectDir = file("src/zh/lightnovel")
+
+include(":ext-lnovel")
+project(":ext-lnovel").projectDir = file("src/zh/lnovel")
+
 include(":ext-wenku8")
 project(":ext-wenku8").projectDir = file("src/zh/wenku8")
 

@@ -385,7 +385,10 @@ class Hikarinagi : BaseNovelHttpSource() {
         if (requiredCards > availableCards) {
             return noticeChapter(
                 "Hikarinagi 下载卡不足",
-                listOf("下载本卷需要 $requiredCards 张下载卡，当前账户可用 $availableCards 张。请在 Hikarinagi 官网补充后再试。"),
+                listOf(
+                    "下载本卷需要 $requiredCards 张下载卡，当前账户可用 $availableCards 张。请在 Hikarinagi 官网补充后再试。",
+                    "提示：不想消耗下载卡时，可点击右上角「WebView / 浏览器」图标直接用官网在线阅读本卷（不扣下载卡）；也可换用仓库中的【轻之国度】、【哔哩轻小说】、【哔哩轻小说文库】或【轻小说百科】免费阅读。",
+                ),
             )
         }
 

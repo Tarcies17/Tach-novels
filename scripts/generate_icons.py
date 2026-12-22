@@ -12,6 +12,8 @@ except ImportError:
 
 ICONS = [
     ("src/zh/bilinovel/res/mipmap-xxxhdpi/ic_launcher.png", (0xFB, 0x72, 0x99), (0xE8, 0x45, 0x77), "哔哩", "NOVEL"),
+    ("src/zh/lightnovel/res/mipmap-xxxhdpi/ic_launcher.png",(0x0E, 0xA5, 0xE9), (0x02, 0x84, 0xC7), "轻国", "LN.FUN"),
+    ("src/zh/lnovel/res/mipmap-xxxhdpi/ic_launcher.png",    (0x10, 0xB9, 0x81), (0x05, 0x96, 0x69), "轻百科", "LNOVEL"),
     ("src/zh/wenku8/res/mipmap-xxxhdpi/ic_launcher.png",    (0x3B, 0x82, 0xF6), (0x1D, 0x4E, 0xD8), "文库", "WENKU8"),
     ("src/zh/esjzone/res/mipmap-xxxhdpi/ic_launcher.png",   (0x10, 0xB9, 0x81), (0x04, 0x78, 0x57), "ESJ", "ZONE"),
     ("src/zh/hikarinagi/res/mipmap-xxxhdpi/ic_launcher.png",(0x8B, 0x5C, 0xF6), (0x5B, 0x21, 0xB6), "光凪", "HIKARI"),

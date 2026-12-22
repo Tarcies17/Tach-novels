@@ -2,27 +2,61 @@
   {
     "name": "Tachiyomi: 哔哩轻小说 (轻小说)",
     "pkg": "eu.kanade.tachiyomi.extension.zh.bilinovel",
-    "apk": "tachiyomi-zh.bilinovel-v1.4.2.apk",
+    "apk": "tachiyomi-zh.bilinovel-v1.4.3.apk",
     "lang": "zh",
-    "code": 2,
-    "version": "1.4.2",
+    "code": 3,
+    "version": "1.4.3",
     "nsfw": 0,
     "sources": [
       {
         "name": "哔哩轻小说",
         "lang": "zh",
         "id": "6832494364245687154",
-        "baseUrl": "https://tw.linovelib.com"
+        "baseUrl": "https://www.bilinovel.com"
+      }
+    ]
+  },
+  {
+    "name": "Tachiyomi: 轻之国度 (简体日轻)",
+    "pkg": "eu.kanade.tachiyomi.extension.zh.lightnovel",
+    "apk": "tachiyomi-zh.lightnovel-v1.4.1.apk",
+    "lang": "zh",
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "轻之国度",
+        "lang": "zh",
+        "id": "6873696705014601934",
+        "baseUrl": "https://www.lightnovel.fun"
+      }
+    ]
+  },
+  {
+    "name": "Tachiyomi: 轻小说百科 (简体日轻)",
+    "pkg": "eu.kanade.tachiyomi.extension.zh.lnovel",
+    "apk": "tachiyomi-zh.lnovel-v1.4.1.apk",
+    "lang": "zh",
+    "code": 1,
+    "version": "1.4.1",
+    "nsfw": 0,
+    "sources": [
+      {
+        "name": "轻小说百科",
+        "lang": "zh",
+        "id": "2746656371481927604",
+        "baseUrl": "https://lnovel.org"
       }
     ]
   },
   {
     "name": "Tachiyomi: 轻小说文库 (轻小说)",
     "pkg": "eu.kanade.tachiyomi.extension.zh.wenku8",
-    "apk": "tachiyomi-zh.wenku8-v1.4.2.apk",
+    "apk": "tachiyomi-zh.wenku8-v1.4.3.apk",
     "lang": "zh",
-    "code": 2,
-    "version": "1.4.2",
+    "code": 3,
+    "version": "1.4.3",
     "nsfw": 0,
     "sources": [
       {
@@ -53,10 +87,10 @@
   {
     "name": "Tachiyomi: Hikarinagi 光凪轻小说",
     "pkg": "eu.kanade.tachiyomi.extension.zh.hikarinagi",
-    "apk": "tachiyomi-zh.hikarinagi-v1.4.5.apk",
+    "apk": "tachiyomi-zh.hikarinagi-v1.4.6.apk",
     "lang": "zh",
-    "code": 5,
-    "version": "1.4.5",
+    "code": 6,
+    "version": "1.4.6",
     "nsfw": 0,
     "sources": [
       {
@@ -87,10 +121,10 @@
   {
     "name": "Tachiyomi: 神凑轻小说文库 (简体日轻)",
     "pkg": "eu.kanade.tachiyomi.extension.zh.wowenku",
-    "apk": "tachiyomi-zh.wowenku-v1.4.1.apk",
+    "apk": "tachiyomi-zh.wowenku-v1.4.2.apk",
     "lang": "zh",
-    "code": 1,
-    "version": "1.4.1",
+    "code": 2,
+    "version": "1.4.2",
     "nsfw": 0,
     "sources": [
       {
